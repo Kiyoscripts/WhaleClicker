@@ -1799,8 +1799,10 @@ public class RootFloatService extends Service implements RunState.Host {
         closeMenu();
         refreshBounds();
 
+        ThemePalette tp = ThemePalette.of(this);
+        int sheetBg = ThemePalette.withOverlayAlpha(this, tp.surface);
         FrameLayout layer = new FrameLayout(this);
-        layer.setBackgroundColor(1426063360);
+        layer.setBackgroundColor(tp.dark ? 0x99000000 : 0x66111318);
         layer.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1809,8 +1811,8 @@ public class RootFloatService extends Service implements RunState.Host {
         });
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(1);
-        card.setBackground(roundStroke(P_CARD, 16.0f, P_BORDER));
-        card.setPadding(dp(14.0f), dp(12.0f), dp(14.0f), dp(14.0f));
+        card.setBackground(roundStroke(sheetBg, 20.0f, tp.border));
+        card.setPadding(dp(16.0f), dp(14.0f), dp(16.0f), dp(16.0f));
         card.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1818,34 +1820,92 @@ public class RootFloatService extends Service implements RunState.Host {
             }
         });
 
-        // ---- header: title + mode chip + ✕ ----
+        // ---- header: title + subtitle + mode chip + vector close ----
         LinearLayout header = buttonRow();
         header.setGravity(16);
-        header.addView(tv("Settings", 16.0f, P_TXT, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView chip = pillChip(modeChipText(), P_CHIP, P_SUB);
+        LinearLayout titleWrap = new LinearLayout(this);
+        titleWrap.setOrientation(1);
+        titleWrap.addView(tv("Whale Settings", 16.0f, tp.txt, true));
+        TextView subTitle = tv("Humanizer · Profiles · Overlay", 11.5f, tp.sub, false);
+        titleWrap.addView(subTitle);
+        header.addView(titleWrap, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView chip = pillChip(modeChipText(), tp.accentSoft, tp.accent);
         chip.setTag("modeChip");
         LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(-2, dp(28.0f));
         chipLp.rightMargin = dp(6.0f);
         header.addView(chip, chipLp);
-        TextView close = tv("✕", 16.0f, P_TXT, true);
-        close.setGravity(17);
-        close.setBackground(round(P_CHIP, 14.0f));
-        close.setContentDescription("Close settings");
-        close.setOnClickListener(new View.OnClickListener() {
+        View close = vectorBtn(R.drawable.ic_close, "Close settings", tp.chip, tp.txt, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 closeSheetToStrip();
             }
         });
-        header.addView(close, new LinearLayout.LayoutParams(dp(TOUCH_DP), dp(TOUCH_DP)));
+        header.addView(close, new LinearLayout.LayoutParams(dp(40.0f), dp(40.0f)));
         card.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
+        // ---- [V4] 2x2 Quick-Tune Grid (matching panel-mock-v2.html) ----
+        LinearLayout qtRow1 = buttonRow();
+        LinearLayout.LayoutParams qt1Lp = new LinearLayout.LayoutParams(-1, -2);
+        qt1Lp.topMargin = dp(12.0f);
+        LinearLayout boxTheme = sheetStatBox(tp, "Theme", themeLabel(), v -> {
+            int next = (this.sp.getInt(ThemePalette.PREF_THEME, 0) + 1) % 3;
+            this.sp.edit().putInt(ThemePalette.PREF_THEME, next).apply();
+            SidebarUi.updateSide(this, this.ball, this.sp.getBoolean(SidebarUi.PREF_DOCK_RIGHT, true));
+            closeSheet();
+            openSheet();
+        });
+        LinearLayout.LayoutParams b1Lp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        b1Lp.rightMargin = dp(8.0f);
+        qtRow1.addView(boxTheme, b1Lp);
+
+        com.lcs.tapper.human.HumanizerPreset curPreset = com.lcs.tapper.human.HumanizerPreset.fromId(
+                this.sp.getInt(com.lcs.tapper.human.HumanizerPreset.PREF_KEY, 2));
+        LinearLayout boxHuman = sheetStatBox(tp, "Humanizer", curPreset.label, v -> {
+            com.lcs.tapper.human.HumanizerPreset next = curPreset.next();
+            this.sp.edit().putInt(com.lcs.tapper.human.HumanizerPreset.PREF_KEY, next.id).apply();
+            closeSheet();
+            openSheet();
+        });
+        qtRow1.addView(boxHuman, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        card.addView(qtRow1, qt1Lp);
+
+        // Live opacity slider inside the Settings sheet
+        int curAlpha = Math.max(40, Math.min(100, this.sp.getInt(ThemePalette.PREF_OPACITY, 96)));
+        LinearLayout opBox = new LinearLayout(this);
+        opBox.setOrientation(1);
+        opBox.setBackground(roundStroke(tp.surface2, 14.0f, tp.border));
+        opBox.setPadding(dp(12.0f), dp(9.0f), dp(12.0f), dp(8.0f));
+        LinearLayout.LayoutParams opLp = new LinearLayout.LayoutParams(-1, -2);
+        opLp.topMargin = dp(8.0f);
+        final TextView opLabel = tv("Overlay opacity · " + curAlpha + "%", 11.5f, tp.sub, true);
+        opBox.addView(opLabel);
+        android.widget.SeekBar opSeek = new android.widget.SeekBar(this);
+        opSeek.setMax(60);
+        opSeek.setProgress(curAlpha - 40);
+        opSeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar seekBar, int progress, boolean fromUser) {
+                int pct = 40 + progress;
+                opLabel.setText("Overlay opacity · " + pct + "%");
+                if (fromUser) {
+                    sp.edit().putInt(ThemePalette.PREF_OPACITY, pct).apply();
+                    card.setBackground(roundStroke(ThemePalette.withOverlayAlpha(RootFloatService.this, tp.surface), 20.0f, tp.border));
+                }
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar seekBar) {
+                SidebarUi.updateSide(RootFloatService.this, RootFloatService.this.ball, sp.getBoolean(SidebarUi.PREF_DOCK_RIGHT, true));
+            }
+        });
+        opBox.addView(opSeek, new LinearLayout.LayoutParams(-1, -2));
+        card.addView(opBox, opLp);
+
         // ---- status line ----
-        TextView status = tv("", 12.0f, P_SUB, false);
+        TextView status = tv("", 12.0f, tp.sub, false);
         status.setTag("status");
         this.info = status;
         LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(-1, -2);
-        statusLp.topMargin = dp(6.0f);
+        statusLp.topMargin = dp(8.0f);
         card.addView(status, statusLp);
 
         // ---- body (single column; the outer cardScroll does the scrolling) ----
@@ -1856,7 +1916,7 @@ public class RootFloatService extends Service implements RunState.Host {
         this.panelColB = null;
         this.panelScroll = null;
         LinearLayout.LayoutParams bodyLp = new LinearLayout.LayoutParams(-1, -2);
-        bodyLp.topMargin = dp(10.0f);
+        bodyLp.topMargin = dp(8.0f);
         card.addView(body, bodyLp);
 
         buildActionsSection(body);
@@ -1864,7 +1924,7 @@ public class RootFloatService extends Service implements RunState.Host {
         buildProfilesSection(body);
         buildOptionsSection(body);
 
-        layer.addView(cardScroll(card, 340.0f));
+        layer.addView(cardScroll(card, 360.0f));
         this.sheet = layer;
         this.sheetCard = card;
         try {
@@ -1877,6 +1937,25 @@ public class RootFloatService extends Service implements RunState.Host {
             toast("Can't open the settings sheet");
         }
         refreshInfo();
+    }
+
+    private String themeLabel() {
+        int t = this.sp.getInt(ThemePalette.PREF_THEME, 0);
+        return t == 2 ? "Dark" : t == 1 ? "Light" : "Auto";
+    }
+
+    private LinearLayout sheetStatBox(ThemePalette tp, String k, String v, View.OnClickListener l) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(1);
+        box.setBackground(roundStroke(tp.surface2, 14.0f, tp.border));
+        box.setPadding(dp(12.0f), dp(10.0f), dp(12.0f), dp(10.0f));
+        box.addView(tv(k, 11.0f, tp.sub, true));
+        TextView val = tv(v, 14.5f, tp.txt, true);
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-2, -2);
+        vlp.topMargin = dp(2.0f);
+        box.addView(val, vlp);
+        box.setOnClickListener(l);
+        return box;
     }
 
     /* ---------- [WAVE7] tiny "more" overflow menu (destructive / excess actions) ---------- */

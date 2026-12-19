@@ -57,6 +57,11 @@ public class MainActivity extends Activity {
     public TextView statusIcon;
     public TextView statusSub;
     public TextView statusTitle;
+    public android.widget.ImageView statusIconImg;
+    public TextView pillOverlay;
+    public TextView pillShizuku;
+    public TextView pillBattery;
+    public TextView pillWatchdog;
     public int runMode = 0;
     public long lastRevive = 0;
     /* [INTEGRATION] injection-mode UI + one-time Shizuku permission request state. */
@@ -75,16 +80,17 @@ public class MainActivity extends Activity {
     public LinearLayout backupCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(round(CARD, 26.0f));
-        card.setPadding(dp(18.0f), dp(16.0f), dp(18.0f), dp(18.0f));
+        ThemePalette tp = ThemePalette.of(this);
+        card.setBackground(roundStroke(tp.surface, 20.0f, tp.border));
+        card.setPadding(dp(16.0f), dp(16.0f), dp(16.0f), dp(16.0f));
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
         cardLp.topMargin = dp(12.0f);
         card.setLayoutParams(cardLp);
 
-        card.addView(tv("Profiles backup (JSON)", 16.0f, TXT, true));
-        TextView desc = tv("Export or import all saved profiles and recorded combos safely.", 13.0f, SUB, false);
+        card.addView(tv("Profiles backup (JSON)", 15.0f, tp.txt, true));
+        TextView desc = tv("SAF export/import + clipboard copy & share (schema v1)", 12.0f, tp.sub, false);
         LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(-1, -2);
-        descLp.topMargin = dp(4.0f);
+        descLp.topMargin = dp(3.0f);
         card.addView(desc, descLp);
 
         LinearLayout row = new LinearLayout(this);
@@ -96,48 +102,48 @@ public class MainActivity extends Activity {
         Button exportBtn = new Button(this);
         exportBtn.setText("Export");
         exportBtn.setAllCaps(false);
-        exportBtn.setTextSize(14.0f);
-        exportBtn.setTextColor(CARD);
+        exportBtn.setTextSize(13.0f);
+        exportBtn.setTextColor(0xFFFFFFFF);
         exportBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        exportBtn.setBackground(round(ACCENT, 22.0f));
+        exportBtn.setBackground(round(tp.accent, 14.0f));
         exportBtn.setOnClickListener(v -> startExportJson());
-        LinearLayout.LayoutParams eLp = new LinearLayout.LayoutParams(0, dp(48.0f), 1.0f);
+        LinearLayout.LayoutParams eLp = new LinearLayout.LayoutParams(0, dp(46.0f), 1.0f);
         eLp.rightMargin = dp(8.0f);
         row.addView(exportBtn, eLp);
 
         Button importBtn = new Button(this);
         importBtn.setText("Import");
         importBtn.setAllCaps(false);
-        importBtn.setTextSize(14.0f);
-        importBtn.setTextColor(ACCENT);
+        importBtn.setTextSize(13.0f);
+        importBtn.setTextColor(tp.accent);
         importBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        importBtn.setBackground(round(0xFFE7ECF5, 22.0f));
+        importBtn.setBackground(round(tp.accentSoft, 14.0f));
         importBtn.setOnClickListener(v -> startImportJson());
-        LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(0, dp(48.0f), 1.0f);
+        LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(0, dp(46.0f), 1.0f);
         iLp.rightMargin = dp(8.0f);
         row.addView(importBtn, iLp);
 
         Button copyBtn = new Button(this);
         copyBtn.setText("Copy");
         copyBtn.setAllCaps(false);
-        copyBtn.setTextSize(14.0f);
-        copyBtn.setTextColor(TXT);
+        copyBtn.setTextSize(13.0f);
+        copyBtn.setTextColor(tp.txt);
         copyBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        copyBtn.setBackground(round(0xFFF2F4F7, 22.0f));
+        copyBtn.setBackground(round(tp.chip, 14.0f));
         copyBtn.setOnClickListener(v -> copyJsonToClipboard());
-        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, dp(48.0f), 0.75f);
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, dp(46.0f), 0.78f);
         cLp.rightMargin = dp(8.0f);
         row.addView(copyBtn, cLp);
 
         Button shareBtn = new Button(this);
         shareBtn.setText("Share");
         shareBtn.setAllCaps(false);
-        shareBtn.setTextSize(14.0f);
-        shareBtn.setTextColor(TXT);
+        shareBtn.setTextSize(13.0f);
+        shareBtn.setTextColor(tp.txt);
         shareBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        shareBtn.setBackground(round(0xFFF2F4F7, 22.0f));
+        shareBtn.setBackground(round(tp.chip, 14.0f));
         shareBtn.setOnClickListener(v -> shareJsonBackup());
-        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, dp(48.0f), 0.8f);
+        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, dp(46.0f), 0.82f);
         row.addView(shareBtn, sLp);
 
         return card;
@@ -160,14 +166,15 @@ public class MainActivity extends Activity {
     public LinearLayout featuresCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(round(CARD, 26.0f));
-        card.setPadding(dp(18.0f), dp(16.0f), dp(18.0f), dp(18.0f));
+        ThemePalette tp = ThemePalette.of(this);
+        card.setBackground(roundStroke(tp.surface, 20.0f, tp.border));
+        card.setPadding(dp(16.0f), dp(16.0f), dp(16.0f), dp(16.0f));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = dp(12.0f);
         card.setLayoutParams(lp);
 
-        card.addView(tv("Sidebar, Humanizer & Diagnostics", 16.0f, TXT, true));
-        TextView stats = tv(com.lcs.tapper.inject.LatencyTracker.summary(), 12.0f, SUB, false);
+        card.addView(tv("Sidebar, Humanizer & Diagnostics", 15.0f, tp.txt, true));
+        TextView stats = tv(com.lcs.tapper.inject.LatencyTracker.summary(), 12.0f, tp.sub, false);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
         slp.topMargin = dp(4.0f);
         card.addView(stats, slp);
@@ -182,17 +189,17 @@ public class MainActivity extends Activity {
         themeBtn.setAllCaps(false);
         themeBtn.setTextSize(13.0f);
         themeBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        themeBtn.setTextColor(TXT);
-        themeBtn.setBackground(round(0xFFF2F4F7, 20.0f));
+        themeBtn.setTextColor(tp.txt);
+        themeBtn.setBackground(round(tp.chip, 14.0f));
         updateThemeBtnLabel(themeBtn);
         themeBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences("tap", MODE_PRIVATE);
             int next = (p.getInt(ThemePalette.PREF_THEME, 0) + 1) % 3;
             p.edit().putInt(ThemePalette.PREF_THEME, next).apply();
             updateThemeBtnLabel(themeBtn);
-            Toast.makeText(this, "Sidebar theme updated", Toast.LENGTH_SHORT).show();
+            recreate();
         });
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, dp(48.0f), 1.0f);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, dp(46.0f), 1.0f);
         tlp.rightMargin = dp(8.0f);
         row1.addView(themeBtn, tlp);
 
@@ -200,8 +207,8 @@ public class MainActivity extends Activity {
         presetBtn.setAllCaps(false);
         presetBtn.setTextSize(13.0f);
         presetBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        presetBtn.setTextColor(ACCENT);
-        presetBtn.setBackground(round(0xFFE7ECF5, 20.0f));
+        presetBtn.setTextColor(tp.accent);
+        presetBtn.setBackground(round(tp.accentSoft, 14.0f));
         updatePresetBtnLabel(presetBtn);
         presetBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences("tap", MODE_PRIVATE);
@@ -211,7 +218,7 @@ public class MainActivity extends Activity {
             p.edit().putInt(com.lcs.tapper.human.HumanizerPreset.PREF_KEY, next.id).apply();
             updatePresetBtnLabel(presetBtn);
         });
-        row1.addView(presetBtn, new LinearLayout.LayoutParams(0, dp(48.0f), 1.0f));
+        row1.addView(presetBtn, new LinearLayout.LayoutParams(0, dp(46.0f), 1.0f));
 
         LinearLayout row2 = new LinearLayout(this);
         row2.setOrientation(LinearLayout.HORIZONTAL);
@@ -223,8 +230,8 @@ public class MainActivity extends Activity {
         timerBtn.setAllCaps(false);
         timerBtn.setTextSize(13.0f);
         timerBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        timerBtn.setTextColor(TXT);
-        timerBtn.setBackground(round(0xFFF2F4F7, 20.0f));
+        timerBtn.setTextColor(tp.txt);
+        timerBtn.setBackground(round(tp.chip, 14.0f));
         updateTimerBtnLabel(timerBtn);
         timerBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences("tap", MODE_PRIVATE);
@@ -240,7 +247,7 @@ public class MainActivity extends Activity {
             p.edit().putInt(AutoStopController.PREF_MINUTES, next).apply();
             updateTimerBtnLabel(timerBtn);
         });
-        LinearLayout.LayoutParams aLp = new LinearLayout.LayoutParams(0, dp(48.0f), 1.0f);
+        LinearLayout.LayoutParams aLp = new LinearLayout.LayoutParams(0, dp(46.0f), 1.0f);
         aLp.rightMargin = dp(8.0f);
         row2.addView(timerBtn, aLp);
 
@@ -248,8 +255,8 @@ public class MainActivity extends Activity {
         hapticBtn.setAllCaps(false);
         hapticBtn.setTextSize(13.0f);
         hapticBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        hapticBtn.setTextColor(TXT);
-        hapticBtn.setBackground(round(0xFFF2F4F7, 20.0f));
+        hapticBtn.setTextColor(tp.txt);
+        hapticBtn.setBackground(round(tp.chip, 14.0f));
         updateHapticBtnLabel(hapticBtn);
         hapticBtn.setOnClickListener(v -> {
             SharedPreferences p = getSharedPreferences("tap", MODE_PRIVATE);
@@ -258,7 +265,7 @@ public class MainActivity extends Activity {
             updateHapticBtnLabel(hapticBtn);
             if (next) HapticHelper.tick(hapticBtn);
         });
-        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(0, dp(48.0f), 1.0f);
+        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(0, dp(46.0f), 1.0f);
         hLp.rightMargin = dp(8.0f);
         row2.addView(hapticBtn, hLp);
 
@@ -267,10 +274,10 @@ public class MainActivity extends Activity {
         logBtn.setAllCaps(false);
         logBtn.setTextSize(13.0f);
         logBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        logBtn.setTextColor(TXT);
-        logBtn.setBackground(round(0xFFF2F4F7, 20.0f));
+        logBtn.setTextColor(tp.txt);
+        logBtn.setBackground(round(tp.chip, 14.0f));
         logBtn.setOnClickListener(v -> CrashLogStore.share(this));
-        row2.addView(logBtn, new LinearLayout.LayoutParams(0, dp(48.0f), 0.7f));
+        row2.addView(logBtn, new LinearLayout.LayoutParams(0, dp(46.0f), 0.7f));
 
         return card;
     }
@@ -514,6 +521,33 @@ public class MainActivity extends Activity {
         }
     }
 
+    public android.graphics.drawable.GradientDrawable roundStroke(int fill, float r, int stroke) {
+        android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+        gd.setColor(fill);
+        gd.setCornerRadius(dp(r));
+        gd.setStroke(dp(1.0f), stroke);
+        return gd;
+    }
+
+    private TextView makeCheckPill(String label) {
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextSize(11.5f);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setGravity(17);
+        t.setPadding(dp(10.0f), dp(8.0f), dp(10.0f), dp(8.0f));
+        return t;
+    }
+
+    private void styleCheckPill(TextView pill, String name, boolean ok, ThemePalette tp) {
+        if (pill == null) {
+            return;
+        }
+        pill.setText(name + "  ·  " + (ok ? "OK" : "OFF"));
+        pill.setTextColor(ok ? tp.green : tp.red);
+        pill.setBackground(round(ok ? tp.greenSoft : tp.redSoft, 10.0f));
+    }
+
     public boolean isServiceOn() {
         try {
             ComponentName componentName = new ComponentName(this, (Class<?>) TapService.class);
@@ -527,7 +561,7 @@ public class MainActivity extends Activity {
                     return true;
                 }
             }
-            return string.toLowerCase().contains("com.lcs.tapper");
+            return string.toLowerCase().contains("com.lcs.tapper/");
         } catch (Throwable unused) {
             return false;
         }
@@ -611,66 +645,91 @@ public class MainActivity extends Activity {
                 || this.openBtn == null) {
             return;
         }
+        ThemePalette tp = ThemePalette.of(this);
         boolean zIsConnected = TapService.isConnected();
         boolean zIsServiceOn = isServiceOn();
         boolean zIsRunning = RootFloatService.isRunning();
         boolean zShizuku = shizukuReady();
+        boolean zOverlay = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
+        boolean zBattery = ignoringBattery();
+        boolean zWatchdog = watchdogEnabled();
         int mode = getSharedPreferences("tap", 0).getInt("injectMode", 0);
+
+        styleCheckPill(this.pillOverlay, "Overlay", zOverlay, tp);
+        styleCheckPill(this.pillShizuku, "Shizuku", zShizuku, tp);
+        styleCheckPill(this.pillBattery, "Battery", zBattery, tp);
+        styleCheckPill(this.pillWatchdog, "Watchdog", zWatchdog, tp);
+
         if (this.batteryBtn != null) {
-            boolean zIgnoringBattery = ignoringBattery();
-            this.batteryBtn.setText(zIgnoringBattery ? "Background running: allowed (unrestricted)" : "Allow background running · tap to set Unrestricted");
-            this.batteryBtn.setTextColor(zIgnoringBattery ? GREEN : -5218304);
-            this.batteryBtn.setBackground(round(zIgnoringBattery ? -1574672 : -68638, 26.0f));
+            this.batteryBtn.setText(zBattery ? "Battery unrestricted · OK" : "Allow background running");
+            this.batteryBtn.setTextColor(zBattery ? tp.green : tp.amber);
+            this.batteryBtn.setBackground(round(zBattery ? tp.greenSoft : tp.chip, 14.0f));
         }
         if (zIsRunning) {
-            // [WAVE4] the no-accessibility overlay host is up (Shizuku backend; never root).
-            this.statusIcon.setBackground(round(GREEN, 23.0f));
-            this.statusIcon.setText("✓");
-            this.statusTitle.setText("Running (Shizuku)");
-            this.statusTitle.setTextColor(TXT);
-            this.statusSub.setText("No root · no accessibility · the ball is ready");
-            this.openBtn.setText("Running on Shizuku · back to background");
-            this.openBtn.setBackground(round(-1577739, 28.0f));
-            this.openBtn.setTextColor(ACCENT);
+            this.statusIcon.setBackground(round(tp.green, 14.0f));
+            this.statusIcon.setText("");
+            if (this.statusIconImg != null) {
+                this.statusIconImg.setImageDrawable(ThemePalette.tintedIcon(this, R.drawable.ic_check, 0xFFFFFFFF));
+            }
+            this.statusTitle.setText("Ready on Shizuku");
+            this.statusTitle.setTextColor(tp.txt);
+            this.statusSub.setText("Persistent shell active · edge sidebar ready");
+            this.openBtn.setText("Running · Back to background");
+            this.openBtn.setBackground(round(tp.accentSoft, 14.0f));
+            this.openBtn.setTextColor(tp.accent);
             return;
         }
         if (zIsConnected) {
-            this.statusIcon.setBackground(round(GREEN, 23.0f));
-            this.statusIcon.setText("✓");
-            this.statusTitle.setText("Running");
-            this.statusTitle.setTextColor(TXT);
-            this.statusSub.setText("The avatar ball is ready — tap it to start picking points");
+            this.statusIcon.setBackground(round(tp.green, 14.0f));
+            this.statusIcon.setText("");
+            if (this.statusIconImg != null) {
+                this.statusIconImg.setImageDrawable(ThemePalette.tintedIcon(this, R.drawable.ic_check, 0xFFFFFFFF));
+            }
+            this.statusTitle.setText("Ready (Accessibility)");
+            this.statusTitle.setTextColor(tp.txt);
+            this.statusSub.setText("Edge sidebar is active on screen");
             this.openBtn.setText("Enabled · Modify settings");
-            this.openBtn.setBackground(round(-1577739, 28.0f));
-            this.openBtn.setTextColor(ACCENT);
+            this.openBtn.setBackground(round(tp.accentSoft, 14.0f));
+            this.openBtn.setTextColor(tp.accent);
             return;
         }
         if (zShizuku && mode != 3) {
-            // [WAVE4] Shizuku ready and accessibility not required → offer the rootless host.
-            this.statusIcon.setBackground(round(-552951, 23.0f));
-            this.statusIcon.setText("⚡");
+            this.statusIcon.setBackground(round(tp.green, 14.0f));
+            this.statusIcon.setText("");
+            if (this.statusIconImg != null) {
+                this.statusIconImg.setImageDrawable(ThemePalette.tintedIcon(this, R.drawable.ic_play, 0xFFFFFFFF));
+            }
             this.statusTitle.setText("Shizuku Ready");
-            this.statusSub.setText("tap below to start clicking (no root, no accessibility)");
+            this.statusTitle.setTextColor(tp.txt);
+            this.statusSub.setText("No root · tap below to launch edge sidebar");
             button = this.openBtn;
-            str = "Start clicking(Shizuku)";
+            str = "Launch Floating Bar";
         } else if (zIsServiceOn) {
-            this.statusIcon.setBackground(round(-552951, 23.0f));
+            this.statusIcon.setBackground(round(tp.amber, 14.0f));
             this.statusIcon.setText("…");
+            if (this.statusIconImg != null) {
+                this.statusIconImg.setImageDrawable(null);
+            }
             this.statusTitle.setText("Connecting");
+            this.statusTitle.setTextColor(tp.txt);
             this.statusSub.setText("Enabled, connecting (usually 1–3 s)");
             button = this.openBtn;
             str = "View accessibility settings";
         } else {
-            this.statusIcon.setBackground(round(-2762272, 23.0f));
+            this.statusIcon.setBackground(round(tp.red, 14.0f));
             this.statusIcon.setText("!");
-            this.statusTitle.setText("Not ready");
-            this.statusSub.setText("Start Shizuku and grant permission (no root, recommended), or enable accessibility for Whale Clicker");
+            if (this.statusIconImg != null) {
+                this.statusIconImg.setImageDrawable(null);
+            }
+            this.statusTitle.setText("Setup needed");
+            this.statusTitle.setTextColor(tp.txt);
+            this.statusSub.setText("Start Shizuku & grant permission, or enable Accessibility");
             button = this.openBtn;
-            str = "Open accessibility settings";
+            str = "Setup / Open settings";
         }
         button.setText(str);
-        this.openBtn.setBackground(round(ACCENT, 28.0f));
-        this.openBtn.setTextColor(CARD);
+        this.openBtn.setBackground(round(tp.accent, 14.0f));
+        this.openBtn.setTextColor(0xFFFFFFFF);
     }
 
     public void reviveIfDead() {
@@ -1093,78 +1152,135 @@ public class MainActivity extends Activity {
         SharedPreferences sharedPreferences = getSharedPreferences("tap", 0);
         this.sp = sharedPreferences;
         this.runMode = sharedPreferences.getInt("runMode", 0);
+        ThemePalette tp = ThemePalette.of(this);
         Window window = getWindow();
         applyHighRefresh(window);
-        window.setStatusBarColor(BG);
-        window.setNavigationBarColor(BG);
-        window.getDecorView().setSystemUiVisibility(Build.VERSION.SDK_INT >= 26 ? 8208 : 8192);
+        window.setStatusBarColor(tp.bg);
+        window.setNavigationBarColor(tp.bg);
+        if (tp.dark) {
+            window.getDecorView().setSystemUiVisibility(0);
+        } else {
+            window.getDecorView().setSystemUiVisibility(Build.VERSION.SDK_INT >= 26 ? 8208 : 8192);
+        }
         ScrollView scrollView = new ScrollView(this);
-        scrollView.setBackgroundColor(BG);
+        scrollView.setBackgroundColor(tp.bg);
         scrollView.setFillViewport(true);
         scrollView.setClipToPadding(false);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setPadding(dp(18.0f), dp(28.0f), dp(18.0f), dp(36.0f));
+        linearLayout.setPadding(dp(16.0f), dp(28.0f), dp(16.0f), dp(36.0f));
         scrollView.addView(linearLayout);
-        linearLayout.addView(tv("Whale Clicker", 30.0f, TXT, true));
-        View viewTv = tv("Shizuku & Accessibility auto-clicker", 13.0f, SUB, false);
+        linearLayout.addView(tv("Whale Clicker", 28.0f, tp.txt, true));
+        View viewTv = tv("Shizuku edge-sidebar auto-clicker · v2", 13.0f, tp.sub, false);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
-        layoutParams.topMargin = dp(6.0f);
-        layoutParams.bottomMargin = dp(20.0f);
+        layoutParams.topMargin = dp(4.0f);
+        layoutParams.bottomMargin = dp(16.0f);
         linearLayout.addView(viewTv, layoutParams);
-        LinearLayout linearLayout2 = new LinearLayout(this);
-        linearLayout2.setOrientation(0);
-        linearLayout2.setGravity(16);
-        linearLayout2.setBackground(round(CARD, 26.0f));
-        linearLayout2.setPadding(dp(18.0f), dp(18.0f), dp(18.0f), dp(18.0f));
+
+        // [V4] Status Hero Card matching panel-mock-v2.html (vector badge + 2x2 checklist + CTA)
+        LinearLayout statusCard = new LinearLayout(this);
+        statusCard.setOrientation(1);
+        statusCard.setBackground(roundStroke(tp.surface, 20.0f, tp.border));
+        statusCard.setPadding(dp(16.0f), dp(16.0f), dp(16.0f), dp(16.0f));
+
+        LinearLayout statusRow = new LinearLayout(this);
+        statusRow.setOrientation(0);
+        statusRow.setGravity(16);
+
+        android.widget.FrameLayout badgeWrap = new android.widget.FrameLayout(this);
         TextView textView = new TextView(this);
         this.statusIcon = textView;
         textView.setGravity(17);
-        this.statusIcon.setTextSize(16.0f);
-        this.statusIcon.setTextColor(CARD);
+        this.statusIcon.setTextSize(17.0f);
+        this.statusIcon.setTextColor(0xFFFFFFFF);
         this.statusIcon.setTypeface(Typeface.DEFAULT_BOLD);
-        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(dp(46.0f), dp(46.0f));
-        layoutParams2.rightMargin = dp(14.0f);
-        linearLayout2.addView(this.statusIcon, layoutParams2);
-        LinearLayout linearLayout3 = new LinearLayout(this);
-        linearLayout3.setOrientation(1);
-        this.statusTitle = tv("Checking", 17.0f, TXT, true);
-        this.statusSub = tv("", 13.0f, SUB, false);
-        LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-2, -2);
-        layoutParams3.topMargin = dp(4.0f);
-        linearLayout3.addView(this.statusTitle);
-        linearLayout3.addView(this.statusSub, layoutParams3);
-        linearLayout2.addView(linearLayout3, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayout.addView(linearLayout2);
+        badgeWrap.addView(this.statusIcon, new android.widget.FrameLayout.LayoutParams(dp(44.0f), dp(44.0f)));
+        this.statusIconImg = new android.widget.ImageView(this);
+        this.statusIconImg.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        this.statusIconImg.setPadding(dp(11.0f), dp(11.0f), dp(11.0f), dp(11.0f));
+        badgeWrap.addView(this.statusIconImg, new android.widget.FrameLayout.LayoutParams(dp(44.0f), dp(44.0f)));
+
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(dp(44.0f), dp(44.0f));
+        badgeLp.rightMargin = dp(12.0f);
+        statusRow.addView(badgeWrap, badgeLp);
+
+        LinearLayout titleCol = new LinearLayout(this);
+        titleCol.setOrientation(1);
+        this.statusTitle = tv("Checking", 16.0f, tp.txt, true);
+        this.statusSub = tv("", 12.0f, tp.sub, false);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-2, -2);
+        subLp.topMargin = dp(2.0f);
+        titleCol.addView(this.statusTitle);
+        titleCol.addView(this.statusSub, subLp);
+        statusRow.addView(titleCol, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        statusCard.addView(statusRow);
+
+        // 2x2 checklist pills matching the v2 mockup
+        LinearLayout checkR1 = new LinearLayout(this);
+        checkR1.setOrientation(0);
+        LinearLayout.LayoutParams cr1Lp = new LinearLayout.LayoutParams(-1, -2);
+        cr1Lp.topMargin = dp(12.0f);
+        this.pillOverlay = makeCheckPill("Overlay");
+        this.pillOverlay.setOnClickListener(v -> {
+            if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+            }
+        });
+        this.pillShizuku = makeCheckPill("Shizuku");
+        this.pillShizuku.setOnClickListener(v -> maybeRequestShizuku());
+        LinearLayout.LayoutParams p1Lp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        p1Lp.rightMargin = dp(6.0f);
+        checkR1.addView(this.pillOverlay, p1Lp);
+        checkR1.addView(this.pillShizuku, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        statusCard.addView(checkR1, cr1Lp);
+
+        LinearLayout checkR2 = new LinearLayout(this);
+        checkR2.setOrientation(0);
+        LinearLayout.LayoutParams cr2Lp = new LinearLayout.LayoutParams(-1, -2);
+        cr2Lp.topMargin = dp(6.0f);
+        this.pillBattery = makeCheckPill("Battery");
+        this.pillBattery.setOnClickListener(v -> openBatterySettings());
+        this.pillWatchdog = makeCheckPill("Watchdog");
+        this.pillWatchdog.setOnClickListener(v -> toggleWatchdog());
+        LinearLayout.LayoutParams p2Lp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        p2Lp.rightMargin = dp(6.0f);
+        checkR2.addView(this.pillBattery, p2Lp);
+        checkR2.addView(this.pillWatchdog, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        statusCard.addView(checkR2, cr2Lp);
+
         Button button = new Button(this);
         this.openBtn = button;
-        button.setText("Open accessibility settings");
+        button.setText("Launch Floating Bar");
         this.openBtn.setAllCaps(false);
-        this.openBtn.setTextSize(16.0f);
-        this.openBtn.setTextColor(CARD);
+        this.openBtn.setTextSize(15.0f);
+        this.openBtn.setTextColor(0xFFFFFFFF);
         this.openBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        this.openBtn.setBackground(round(ACCENT, 28.0f));
+        this.openBtn.setBackground(round(tp.accent, 14.0f));
         this.openBtn.setOnClickListener(new ViewOnClickListenerC0006g(this, i));
-        LinearLayout.LayoutParams layoutParams4 = new LinearLayout.LayoutParams(CARD, dp(56.0f));
-        layoutParams4.topMargin = dp(16.0f);
-        linearLayout.addView(this.openBtn, layoutParams4);
+        LinearLayout.LayoutParams ctaLp = new LinearLayout.LayoutParams(-1, dp(50.0f));
+        ctaLp.topMargin = dp(12.0f);
+        statusCard.addView(this.openBtn, ctaLp);
+
+        linearLayout.addView(statusCard);
+
         Button button2 = new Button(this);
         this.batteryBtn = button2;
         button2.setAllCaps(false);
-        this.batteryBtn.setTextSize(15.0f);
+        this.batteryBtn.setTextSize(13.0f);
         this.batteryBtn.setTypeface(Typeface.DEFAULT_BOLD);
         this.batteryBtn.setOnClickListener(new ViewOnClickListenerC0006g(this, 1));
-        LinearLayout.LayoutParams layoutParams5 = new LinearLayout.LayoutParams(CARD, dp(52.0f));
-        layoutParams5.topMargin = dp(10.0f);
-        linearLayout.addView(this.batteryBtn, layoutParams5);
+        LinearLayout.LayoutParams batLp = new LinearLayout.LayoutParams(-1, dp(46.0f));
+        batLp.topMargin = dp(10.0f);
+        linearLayout.addView(this.batteryBtn, batLp);
+
+        linearLayout.addView(backupCard());
+        linearLayout.addView(featuresCard());
         linearLayout.addView(ticketCard());
         linearLayout.addView(defaultParamCard());
         linearLayout.addView(injectionCard());
         linearLayout.addView(watchdogCard());
-        linearLayout.addView(featuresCard());
-        linearLayout.addView(backupCard());
-        linearLayout.addView(section("Gestures & control", "· Tap the avatar ball: open / collapse the panel\n· Drag the ball: move it\n· Long-press the ball 0.6 s: stop (stops both clicker and ticket mode)\n· Start and Stop both show a toast; switching to another app keeps it visible\n\nTicket mode\n1  Open the ⚙ Settings sheet and tap 'Ticket' in the header (Accessibility host)\n2  '+ Recognition area': drag a rectangle where you want to recognise; it taps only when the keyword appears in the box\n3  Keywords need at least two characters; two adjacent characters on screen count as a hit\n4  '+ Tap': add a point — ignores the keyword and taps directly each round\n5  Placeholders and taps can be mixed; processed in list order. Speed and touch are for ticket mode only and do not affect normal clicking; tapping the ball opens the Ticket panel, and 'back to clicker' switches back", ACCENT, -12880129));
-        View viewTv2 = tv("by MTZhinan", 12.0f, SUB, false);
+        linearLayout.addView(section("Gestures & control", "· Tap the edge sidebar handle: expand / collapse rail\n· Drag the handle vertically: reposition (rotation-safe)\n· Drag across the center: flip Left / Right edge\n· Long-press handle 0.6 s: emergency stop\n\nTicket mode\n1  Open Settings (sliders icon) and tap 'Ticket' in the header (Accessibility host)\n2  '+ Recognition area': drag a rectangle where you want to recognise; it taps only when the keyword appears in the box\n3  Keywords need at least two characters\n4  '+ Tap': add a point — ignores the keyword and taps directly each round", tp.accent, tp.sub));
+        View viewTv2 = tv("Whale Clicker · v2", 12.0f, tp.sub, false);
         LinearLayout.LayoutParams layoutParams6 = new LinearLayout.LayoutParams(-2, -2);
         layoutParams6.topMargin = dp(20.0f);
         layoutParams6.gravity = 1;
