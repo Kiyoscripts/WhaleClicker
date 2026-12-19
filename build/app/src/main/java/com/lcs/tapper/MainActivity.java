@@ -420,21 +420,22 @@ public class MainActivity extends Activity {
     }
 
     public LinearLayout contactRow() {
+        ThemePalette tp = ThemePalette.of(this);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
         linearLayout.setGravity(17);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(CARD, -2);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
         layoutParams.topMargin = dp(18.0f);
         layoutParams.bottomMargin = dp(8.0f);
         linearLayout.setLayoutParams(layoutParams);
-        TextView textViewTv = tv("Contact", 13.0f, ACCENT, true);
+        TextView textViewTv = tv("Contact", 13.0f, tp.accent, true);
         textViewTv.setGravity(17);
         textViewTv.setPadding(dp(14.0f), dp(8.0f), dp(14.0f), dp(8.0f));
         textViewTv.setOnClickListener(new ViewOnClickListenerC0006g(this, 4));
         linearLayout.addView(textViewTv);
-        TextView textViewTv2 = tv("If bug or want a new feature, tap above to contact me", 11.0f, SUB, false);
+        TextView textViewTv2 = tv("If bug or want a new feature, tap above to contact me", 11.0f, tp.sub, false);
         textViewTv2.setGravity(17);
-        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(CARD, -2);
+        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, -2);
         layoutParams2.topMargin = dp(2.0f);
         linearLayout.addView(textViewTv2, layoutParams2);
         return linearLayout;
@@ -1172,7 +1173,18 @@ public class MainActivity extends Activity {
         scrollView.setClipToPadding(false);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setPadding(dp(16.0f), dp(28.0f), dp(16.0f), dp(36.0f));
+        final int padH = dp(16.0f);
+        final int padTopBase = dp(24.0f);
+        final int padBotBase = dp(32.0f);
+        linearLayout.setPadding(padH, padTopBase, padH, padBotBase);
+        if (Build.VERSION.SDK_INT >= 30) {
+            scrollView.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets sys = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                linearLayout.setPadding(padH + sys.left, padTopBase + sys.top, padH + sys.right, padBotBase + sys.bottom);
+                return insets;
+            });
+        }
         scrollView.addView(linearLayout);
         linearLayout.addView(tv("Whale Clicker", 28.0f, tp.txt, true));
         View viewTv = tv("Shizuku edge-sidebar auto-clicker · v2", 13.0f, tp.sub, false);

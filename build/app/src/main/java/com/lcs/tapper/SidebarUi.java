@@ -56,11 +56,15 @@ public final class SidebarUi {
         return d;
     }
 
-    /** 3dp vertical status bar color (green running / muted idle). */
+    /** 3dp vertical status bar color (green running / amber paused / muted idle). */
     public static GradientDrawable barBackground(Context ctx, boolean running) {
+        return barBackground(ctx, running, false);
+    }
+
+    public static GradientDrawable barBackground(Context ctx, boolean running, boolean paused) {
         ThemePalette p = ThemePalette.of(ctx);
         GradientDrawable d = new GradientDrawable();
-        d.setColor(running ? p.green : p.sub);
+        d.setColor(paused ? p.amber : (running ? p.green : p.sub));
         d.setCornerRadius(dp(ctx, 2f));
         return d;
     }
@@ -110,18 +114,50 @@ public final class SidebarUi {
         }
     }
 
-    /** Update status bar color & dim state when run state changes. */
+    /** Update status bar color & TalkBack description when run/pause state changes. */
     public static void updateState(Context ctx, View root, boolean running) {
+        updateState(ctx, root, running, false);
+    }
+
+    public static void updateState(Context ctx, View root, boolean running, boolean paused) {
         if (root == null) {
             return;
         }
         View bar = root.findViewWithTag(TAG_BAR);
         if (bar != null) {
-            bar.setBackground(barBackground(ctx, running));
+            bar.setBackground(barBackground(ctx, running, paused));
         }
-        root.setContentDescription(running
-                ? "Whale Clicker sidebar handle, running. Tap to open, long press to stop."
-                : "Whale Clicker sidebar handle, idle. Tap to open.");
+        root.setContentDescription(paused
+                ? "Whale Clicker sidebar handle, paused. Tap to open."
+                : (running
+                    ? "Whale Clicker sidebar handle, running. Tap to open, long press to stop."
+                    : "Whale Clicker sidebar handle, idle. Tap to open."));
+    }
+
+    /** Softly fade the collapsed handle to stealth opacity after idle delay. */
+    public static void scheduleAutoDim(android.os.Handler h, View root, long delayMs) {
+        if (h == null || root == null) {
+            return;
+        }
+        root.setAlpha(1.0f);
+        h.postDelayed(() -> {
+            try {
+                root.animate().alpha(0.44f).setDuration(260L).start();
+            } catch (Throwable ignored) {
+            }
+        }, delayMs);
+    }
+
+    /** Restore full handle opacity immediately on touch. */
+    public static void brighten(View root) {
+        if (root == null) {
+            return;
+        }
+        try {
+            root.animate().cancel();
+            root.setAlpha(1.0f);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Compute clamped Y position from normalized {@code sidebarYRatio} (falls back to legacy {@code ballY}). */

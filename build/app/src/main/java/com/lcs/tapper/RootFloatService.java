@@ -502,6 +502,8 @@ public class RootFloatService extends Service implements RunState.Host {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
+    private Runnable pendingShowBall;
+
     public void closePanel() {
         LinearLayout linearLayout = this.panel;
         this.panel = null;
@@ -513,7 +515,11 @@ public class RootFloatService extends Service implements RunState.Host {
         if (linearLayout != null) {
             popOut(linearLayout);
         }
-        this.ui.postDelayed(new RunnableC0016q(this, 5), 170L);
+        if (this.pendingShowBall != null) {
+            this.ui.removeCallbacks(this.pendingShowBall);
+        }
+        this.pendingShowBall = new RunnableC0016q(this, 5);
+        this.ui.postDelayed(this.pendingShowBall, 170L);
     }
 
     /* [WAVE7] close the ⚙ settings sheet (and, when asked, bring the strip back). */
@@ -1401,20 +1407,36 @@ public class RootFloatService extends Service implements RunState.Host {
 
     /* JADX INFO: Access modifiers changed from: private */
     /* ===================== [WAVE6] redesigned floating panel (responsive) ===================== */
-    // Palette mirrors MainActivity + the rest of the overlay (light theme only; no dark colours).
-    private static final int P_CARD = -1;            // #FFFFFF
-    private static final int P_BORDER = -1512206;    // #E8ECF2
-    private static final int P_TXT = -15658216;      // #111318
-    private static final int P_SUB = 0xFF5F6672;       // #5F6672 (WCAG AA 5.7:1 on white)
-    private static final int P_HINT = 0xFF5F6672;      // #5F6672 (replaces low-contrast #9AA0A8)
-    private static final int P_ACCENT = -15047937;   // #1A62FF
-    private static final int P_GREEN = 0xFF0A7D4A;     // #0A7D4A (WCAG AA 5.2:1 with white)
-    private static final int P_RED = 0xFFD92D20;       // #D92D20 (WCAG AA 5.1:1 with white)
-    private static final int P_CHIP = -854793;       // #F2F4F7
-    private static final int P_ROW = -526086;        // #F7F8FA
-    private static final int P_ROWSEL = -1774081;    // #E4EDFF
-    private static final int P_DANGER_BG = -136984;  // #FDE8E8
-    private static final int P_PURPLE = -8630785;    // #7C4DFF
+    // [V5] Dynamic palette synced with ThemePalette (supports Auto / Light / Dark across ALL sections).
+    private int P_CARD = -1;            // #FFFFFF
+    private int P_BORDER = -1512206;    // #E8ECF2
+    private int P_TXT = -15658216;      // #111318
+    private int P_SUB = 0xFF5F6672;     // #5F6672
+    private int P_HINT = 0xFF5F6672;    // #5F6672
+    private int P_ACCENT = -15047937;   // #1A62FF
+    private int P_GREEN = 0xFF0A7D4A;   // #0A7D4A
+    private int P_RED = 0xFFD92D20;     // #D92D20
+    private int P_CHIP = -854793;       // #F2F4F7
+    private int P_ROW = -526086;        // #F7F8FA
+    private int P_ROWSEL = -1774081;    // #E4EDFF
+    private int P_DANGER_BG = -136984;  // #FDE8E8
+    private int P_PURPLE = -8630785;    // #7C4DFF
+
+    private void syncTheme() {
+        ThemePalette tp = ThemePalette.of(this);
+        this.P_CARD = tp.surface;
+        this.P_BORDER = tp.border;
+        this.P_TXT = tp.txt;
+        this.P_SUB = tp.sub;
+        this.P_HINT = tp.sub;
+        this.P_ACCENT = tp.accent;
+        this.P_GREEN = tp.green;
+        this.P_RED = tp.red;
+        this.P_CHIP = tp.chip;
+        this.P_ROW = tp.surface2;
+        this.P_ROWSEL = tp.accentSoft;
+        this.P_DANGER_BG = tp.redSoft;
+    }
     private static final float PANEL_MAX_W_DP = 280f;      // [WAVE8] portrait strip outer width (TWO slim rows)
     private static final float PANEL_LAND_MAX_W_DP = 500f; // [WAVE8] landscape single-row strip width cap
     private static final float PANEL_MARGIN_DP = 12f;
@@ -1799,6 +1821,7 @@ public class RootFloatService extends Service implements RunState.Host {
         if (this.sheet != null) {
             return;
         }
+        syncTheme();
         if (this.panel != null) {
             closePanel();
         }
@@ -1970,6 +1993,7 @@ public class RootFloatService extends Service implements RunState.Host {
         if (this.menu != null) {
             return;
         }
+        syncTheme();
         FrameLayout frameLayout = new FrameLayout(this);
         frameLayout.setBackgroundColor(855638016);
         frameLayout.setOnClickListener(new View.OnClickListener() {
@@ -2031,7 +2055,7 @@ public class RootFloatService extends Service implements RunState.Host {
                 closeAppNow();
             }
         }));
-        frameLayout.addView(card, new FrameLayout.LayoutParams(dp(248.0f), -2, 17));
+        frameLayout.addView(cardScroll(card, 260.0f));
         WindowManager.LayoutParams lp = overlayParams(-1, -1, 8388659, 0, 0);
         lp.flags &= -9;
         this.menu = frameLayout;
@@ -2134,7 +2158,7 @@ public class RootFloatService extends Service implements RunState.Host {
     /** Reflect the run state on the collapsed bubble: green ring/badge running, grey idle. */
     /** Reflect the run state on the collapsed bubble: the 3dp ring + the glyph/count (no glow). */
     public void updateBallState() {
-        SidebarUi.updateState(this, this.ball, this.running);
+        SidebarUi.updateState(this, this.ball, RunState.isAnyRunning(), PauseController.isPaused());
     }
 
     /** Bubble centre: the run glyph + live tap count, e.g. "▶ 128" idle / "■ 128" running. */
@@ -3847,6 +3871,7 @@ public class RootFloatService extends Service implements RunState.Host {
         try {
             this.wm.addView(this.ball, this.ballLp);
             this.ballRetries = 0;
+            SidebarUi.scheduleAutoDim(this.ui, this.ball, 4000L);
         } catch (Throwable th) {
             this.ball = null;
             throw new RuntimeException(th);

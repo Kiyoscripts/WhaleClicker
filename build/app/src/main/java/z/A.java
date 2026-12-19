@@ -42,6 +42,7 @@ public final class A implements View.OnTouchListener {
                     this.e = rootFloatService.ballLp.y;
                     this.f = false;
                     rootFloatService.longFired = false;
+                    SidebarUi.brighten(rootFloatService.ball);
                     rootFloatService.ui.postDelayed(rootFloatService.longPressRunnable, 600L);
                     return true;
                 }
@@ -96,6 +97,7 @@ public final class A implements View.OnTouchListener {
                     } catch (Throwable ignored) {
                     }
                     SidebarUi.savePosition(rootFloatService4.sp, b5, bh5, dockRight, rootFloatService4.ballLp.y);
+                    SidebarUi.scheduleAutoDim(rootFloatService4.ui, rootFloatService4.ball, 4000L);
                     return true;
                 }
                 rootFloatService4.togglePanel();
@@ -110,6 +112,7 @@ public final class A implements View.OnTouchListener {
                     this.e = tapService.ballLp.y;
                     this.f = false;
                     tapService.longFired = false;
+                    SidebarUi.brighten(tapService.ball);
                     tapService.ui.postDelayed(tapService.longPressRunnable, 600L);
                     return true;
                 }
@@ -164,6 +167,7 @@ public final class A implements View.OnTouchListener {
                     } catch (Throwable ignored) {
                     }
                     SidebarUi.savePosition(tapService4.sp, b5, bh5, dockRight, tapService4.ballLp.y);
+                    SidebarUi.scheduleAutoDim(tapService4.ui, tapService4.ball, 4000L);
                     return true;
                 }
                 tapService4.togglePanel();
