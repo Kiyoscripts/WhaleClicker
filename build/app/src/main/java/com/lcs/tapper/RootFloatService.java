@@ -85,7 +85,6 @@ public class RootFloatService extends Service implements RunState.Host, OverlayH
     private boolean restoringHistory = false;
 
     @Override public int windowType() { return 2038; }
-    @Override public String hostName() { return "root"; }
     @Override public InputInjectorFactory.Preference mapLegacyInjectMode(int mode) {
         if (mode == 1) return InputInjectorFactory.Preference.SHIZUKU;
         if (mode == 3) return InputInjectorFactory.Preference.ACCESSIBILITY;

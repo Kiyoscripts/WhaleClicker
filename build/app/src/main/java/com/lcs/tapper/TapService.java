@@ -101,7 +101,6 @@ public class TapService extends AccessibilityService implements RunState.Host, O
     private boolean restoringHistory = false;
 
     @Override public int windowType() { return 2032; }
-    @Override public String hostName() { return "a11y"; }
     @Override public InputInjectorFactory.Preference mapLegacyInjectMode(int mode) {
         if (mode == 1 || mode == 2) return InputInjectorFactory.Preference.SHIZUKU;
         if (mode == 3) return InputInjectorFactory.Preference.ACCESSIBILITY;
