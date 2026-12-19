@@ -1,0 +1,8 @@
+# build output
+build/app/build/
+build/build/
+build/.gradle/
+build/local.properties
+*.log
+*.apk
+*.keystore

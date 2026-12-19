@@ -1,0 +1,293 @@
+鲸鲸连点器	Whale Clicker
+无障碍手势连点器	Accessibility gesture clicker
+自动开启无障碍	auto-enabled accessibility
+抢票需要无障碍服务	ticket mode needs the accessibility service
+无障碍后再用	then enable accessibility
+用于在屏幕上执行自动点击手势	performs automatic tap gestures on the screen
+开启后会在屏幕边缘显示一个悬浮球	shows a floating ball at the screen edge
+点击悬浮球即可取点和开始连点	Tap the ball to pick points and start clicking
+打开无障碍设置	Open accessibility settings
+查看无障碍设置	View accessibility settings
+请手动开启无障碍	enable accessibility manually
+需开启无障碍服务	requires the accessibility service
+请检查悬浮窗	Check the overlay permission
+悬浮窗打不开	Overlay won't open
+无需无障碍	no accessibility needed
+无障碍权限	accessibility permission
+无障碍	Accessibility
+正在关闭连点器	Closing the clicker
+关闭连点器	Close the clicker
+连点用什么方式注入触摸	Which backend injects the taps
+连点和抢票都能停	stops both clicker and ticket mode
+速度和触摸是抢票专用的	speed and touch are for ticket mode only
+跟普通连点互不影响	independent of normal clicking
+按列表顺序逐个处理	processed in list order
+屏上出现其中相邻两字就算命中	two adjacent characters on screen count as a hit
+区域内出现关键词里的任意两个字就点击	taps when any two characters of the keyword appear in the area
+框里出现关键词就点框中心	taps the centre when the keyword appears
+框里出现关键词才点击	taps only when the keyword appears in the box
+框内出现这段文字才会点	taps only when this text appears
+填一个字也算命中	one character also counts as a hit
+不要求相邻	they need not be adjacent
+关键词至少两个字	keywords need at least two characters
+框内出现关键词才点	taps only when the keyword appears
+点的是框中心	taps the centre of the box
+画几个识别区域	Draw a few recognition areas
+按住拖动画出识别区域	drag to draw a recognition area
+在你想识别的地方画一个长方形框	draw a rectangle where you want to recognise
+点一下要识别的文字	Tap the text to recognise
+点一下要直接点击的位置	Tap the position to click directly
+先加一个识别区域	add a recognition area first
+点一下目标位置	Tap the target position
+点一下要识别的文字	Tap the text to recognise
+点一行直接改参数	tap a row to edit its settings
+点一行选中	tap a row to select
+保存当前的点和参数	Save the current points and settings
+保存当前区域和参数	Save the current areas and settings
+保存当前为方案	Save current as profile
+把当前方案存成新存档	Save the current profile as a new slot
+保存后回到方案列表	Return to the profile list after saving
+输入新的方案名称	Enter a new profile name
+输入新的名称	Enter a new name
+还没有保存过方案	No saved profiles yet
+选择要添加的功能	Choose a feature to add
+录制完会自动存一条	Saves one entry automatically when done
+点某一条可以改它的速度和次数	Tap a row to change its speed and count
+立刻保存到这条连招	saves to this combo immediately
+每次点击随机多少像素	random pixels per tap
+点哪一行就改哪个	Tap a row to edit it
+次数填	Set count
+次自动停	taps then stops
+可单独改速度和次数	change speed and count per row
+还没有动作，点上面「+ 添加动作」	No actions yet — tap + Add action above
+已用 Shizuku 运行 · 返回后台	Running on Shizuku · back to background
+请先启动 Shizuku 并授权（免 Root，推荐），或在系统设置里��启「鲸鲸连点器」	Start Shizuku and grant permission (no root, recommended), or enable Whale Clicker in system settings
+请在 Shizuku 里允许「鲸鲸连点器」后重试	Allow Whale Clicker in Shizuku, then retry
+点下面启动连点（免 Root、无需无障碍）	tap below to start clicking (no root, no accessibility)
+免 Root · 无需无障碍，小球已就位	No root · no accessibility · the ball is ready
+头像小球已就位，点它开始取点	The avatar ball is ready — tap it to start picking points
+点下面启动连点	tap below to start clicking
+点击悬浮球即可取点和开始连点	Tap the ball to pick points and start clicking
+连点用什么方式注入触摸：自动优先 Shizuku（免 Root，推荐）→ 无障碍	Which backend injects taps: Auto prefers Shizuku (no root, recommended) → Accessibility
+连点用什么方式注入触摸：自动优先 Shizuku（免 Root，推荐）→ 无障碍	Which backend injects taps: Auto prefers Shizuku (no root, recommended) → Accessibility
+自动（Shizuku → 无障碍）	Auto (Shizuku → Accessibility)
+Shizuku（免 Root，推荐）	Shizuku (no root, recommended)
+无障碍（需开启无障碍服务）	Accessibility (needs the accessibility service)
+手势与控制	Gestures & control
+单击头像小球：打开 / 收起面板	Tap the avatar ball: open / collapse the panel
+按住小球拖动：挪动小球	Drag the ball: move it
+长按小球	long-press the ball
+打开抢票面板	Open ticket panel
+抢票进行中，长按悬浮球可停止	Ticket mode running — long-press the ball to stop
+长按悬浮球可停止	long-press the ball to stop
+全部动作已完成	All actions completed
+没有录到动作	No actions captured
+已取消录制	Recording cancelled
+开始录制：屏幕上的点击/滑动都会被记下来	Recording: taps and swipes on screen are captured
+开始录制	Start recording
+录制中 · 已录 0 个动作	Recording · 0 actions captured
+录制完成，已存为	Recording complete — saved as
+把省电策略改成「无限制」	set the battery policy to "Unrestricted"
+去系统设置里把省电策略改成	set the battery policy to
+后台运行：已允许（无限制）	Background running: allowed (unrestricted)
+允许后台运行 · 点这里设成「	Allow background running · tap to set
+不允许后台运行	Background running not allowed
+已开启，正在连接（一般 1–3 秒）	Enabled, connecting (usually 1–3 s)
+已用 Root 自动开启无障碍	Using Root, auto-enabled accessibility
+Root 权限不可用，已退出 Root 模式	Root unavailable — exited Root mode
+未检测到 Root，请手动开启无障碍	Root not detected — enable accessibility manually
+执行方式：Root（点切换）	Backend: Root (tap to switch)
+执行方式：无障碍（点切换）	Backend: Accessibility (tap to switch)
+抢票需要无障碍服务，请开启「鲸鲸连点器」无障碍后再用	Ticket mode needs the accessibility service — enable it for Whale Clicker first
+服务还没起来，先等无障碍启动	The service isn't up yet — wait for accessibility
+这里没读到文字，换个位置再点	Couldn't read text here — try another spot
+这个是纯点击标识，不需要关键词	This is a plain tap marker — no keyword needed
+框太小了，重新画一次	Box too small — draw it again
+区域已添加，点它设关键词	Area added — tap it to set the keyword
+已添加点击点	Tap point added
+已清空关键词	Keyword cleared
+关键词：	Keyword:
+保存当前的点和参数，下次一键载入	Save the current points and settings to load next time
+已录制的连招 · 点「载入」直接用	Recorded combos · tap Load to use one
+还没有录制，点「录制连招」录一段	Nothing recorded yet — tap Record combo
+录制完会自动存一条。点某一条可以改它的速度��次数，或载入使用。	Saves one entry when done. Tap a row to change its speed and count, or load it to use.
+点一下切换，立刻保存到这条连招	Tap to toggle — saves to this combo immediately
+动作列表 · 点一行选中，可单独改速度和次数	Action list · tap a row to select it, then change its speed and count
+动作列表 · 点一行直接改参数	Action list · tap a row to edit its settings
+点哪一行就改哪个：次数 0=一直跑，偏离=每次点击随机多少像素	Tap a row to edit it: count 0 = run forever, deviation = random pixels per tap
+次数填 0 = 一直循环，填 5 = 做完 5 次自动停	Count 0 = loop forever, 5 = stop after 5 runs
+区域内出现关键词里的任意两个字就点击，不要求相邻	Taps when any two characters of the keyword appear in the area (not necessarily adjacent)
+框内出现这段文字才会点，填一个字也算命中	Taps only when this text appears — one character counts
+画几个识别区域，框里出现关键词就点框中心，可以加多个	Draw recognition areas — when the keyword appears in a box it taps the box centre; you can add several
+��一下要识别的文字（例如「立即购买」「有票」）	Tap the text to recognise (e.g. "Buy now", "Tickets available")
+点一下要直接点击的位置	Tap the position to click directly
+按住拖动画出识别区域，松手保存	Drag to draw a recognition area, release to save
+区域内出现关键词里的任意两个字就点击，不要求相邻	Taps when any two characters of the keyword appear in the area (not necessarily adjacent)
+输入新的名称，保存后回到方案列表	Enter a new name — you return to the profile list after saving
+保存当前的点和参数，下次一键载入	Save the current points and settings to load next time
+配置方案	Configure profiles
+动作列表	Action list
+参数设置	Settings
+高级设置	Advanced
+检查中	Checking
+正在连接	Connecting
+未就绪	Not ready
+就绪	Ready
+已停止	Stopped
+没在运行	Not running
+运行中	Running
+已保存	Saved
+已就绪	Ready
+已存档	Saved
+存档已丢	Save slot lost
+已允许	Allowed
+已开启	Enabled
+已退出	exited
+已用	Using
+已存为	saved as
+已改名为	Renamed to
+已载入	Loaded
+已添加	Added
+已删除	Deleted
+已录	Recorded
+删除这个点	Delete this point
+删最后一个	Delete last
+还没有动作	No actions yet
+先添加动作	Add an action first
+先加几个点	add some points first
+加一个点	add a point
+添加动作	Add action
+选择要添加的功能	Choose a feature to add
+返回面板	Back to panel
+返回后台	back to background
+返回	Back
+载入存档	Load save
+载入	Load
+存档	Save slot
+保存名称	Save name
+保存	Save
+取消	Cancel
+确定	OK
+完成	Done
+关闭	Close
+打开	Open
+删除	Delete
+清除	Clear
+清空	Clear
+新建	New
+改名	Rename
+修改设置	Modify settings
+配置方案	Configure profiles
+方案改名	Rename profile
+连招改名	Rename combo
+名称	Name
+名字不能为空	Name can't be empty
+已经有同名方案了	A profile with that name already exists
+已经有同名连招了	A combo with that name already exists
+显示标记 开	Show marks ON
+显示标记 关	Show marks OFF
+偏移纠正 开	Offset fix ON
+偏移纠正 关	Offset fix OFF
+显示标记	Show marks
+偏移纠正	Offset fix
+连招速度	Combo speed
+连招次数	Combo count
+连招	Combo
+录制连招	Record combo
+录制方案	Record profile
+录制层打不开	Can't open the recording layer
+面板打不开	Can't open the panel
+菜单打不开，直接加点击	Can't open the menu — add a tap instead
+打不开参数面板	Can't open the settings panel
+打不开链接	Can't open the link
+无法取点	Can't pick a point
+抢票模式	Ticket mode
+开始抢票	Start ticketing
+已停止抢票	Ticketing stopped
+抢票	Ticket
+注入方式已设为：	Injection mode set to:
+注入方式：初始化中…	Injection mode: initialising…
+注入方式：	Injection mode:
+注入方式	Injection mode
+点切换	Tap to switch
+当前：	Current:
+自动优先 Shizuku	Auto prefers Shizuku
+自动优先	Auto prefers
+自动	Auto
+推荐	Recommended
+无限制	Unrestricted
+未设关键词	no keyword set
+关键词	Keyword
+的关键词	 keyword
+直接点	taps directly
+每轮直接点	taps directly each round
+每个	each
+个动作	 actions
+次数	Count
+速度	Speed
+触摸 ms	Touch ms
+偏离 px	Deviation px
+偏离	Deviation
+随机偏离	random deviation
+长按10秒	Long press 10s
+长按悬浮球	long-press the ball
+长按	long-press
+双击	Double tap
+点击	Tap
+滑动	Swipe
+主页键	Home key
+返回键	Back key
+打开通知栏	Open notification shade
+秒	s
+触摸	Touch
+区域	Area
+未设关键词	no keyword set
+兜底字	fallback char
+整词	Whole word
+节点数	nodes
+坐标	coords
+命中	hit
+一直跑	run forever
+一直循环	loop forever
+做完	after
+例如：	e.g. 
+例如	e.g.
+立即购买	Buy now
+有票	Tickets available
+给这套区域起个名字	Name this set of areas
+全部动作已完成	All actions completed
+重新画一次	draw it again
+换个位置再点	try another spot
+长按悬浮球可停止	long-press the ball to stop
+查看无障碍设置	View accessibility settings
+打开无障碍设置	Open accessibility settings
+直接在设置里开启	enable it in settings
+或在系统设置里开启	or enable
+并授权	and grant permission
+请先启动	Start
+请在	Please
+请开启	please enable
+里允许	allow
+后重试	then retry
+遇到	If
+或想加新功能	or want a new feature
+点上面联系我	tap above to contact me
+点上面	tap
+联系作者	Contact
+知念制作	Zhinan
+知念	Zhinan
+作者	author
+一般	usually
+也可以	you can also
+也看得见	is also visible
+可以加多个	you can add several
+可以切回来	you can switch back
+可以	you can
+切到别的	switch to another
+切回连点	back to clicker
+启动连点	Start clicking
+停止	Stop
+开始	Start
+秒数	seconds
+速度快	Fast
+速���慢	Slow

@@ -1,0 +1,48 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Run pure-JVM humanizer tests
+        run: |
+          cd build
+          javac -d /tmp/t-human tests-jvm/HumanizerTest.java app/src/main/java/com/lcs/tapper/human/*.java
+          java -cp /tmp/t-human HumanizerTest
+
+      - name: Run pure-JVM V3 suite tests
+        run: |
+          cd build
+          javac -d /tmp/t-v3 tests-jvm/V3SuiteTest.java \
+            app/src/main/java/com/lcs/tapper/ActionHistory.java \
+            app/src/main/java/com/lcs/tapper/PauseController.java \
+            app/src/main/java/com/lcs/tapper/RunState.java \
+            app/src/main/java/com/lcs/tapper/human/*.java \
+            app/src/main/java/com/lcs/tapper/inject/LatencyTracker.java
+          java -cp /tmp/t-v3 V3SuiteTest
+
+      - name: Build Debug APK
+        run: |
+          cd build
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --console=plain
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: whale-clicker-debug-apk
+          path: build/app/build/outputs/apk/debug/app-debug.apk

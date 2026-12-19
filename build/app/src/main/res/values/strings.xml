@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Whale Clicker</string>
+    <string name="svc_desc">performs automatic tap gestures on the screen. shows a floating ball at the screen edge, Tap the ball to pick points and start clicking. </string>
+</resources>

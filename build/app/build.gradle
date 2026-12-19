@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application' version '9.5.3'
+}
+
+android {
+    namespace = 'com.lcs.tapper'
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.lcs.tapper"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 5
+        versionName = "1.0.4"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Shizuku API for rootless input injection (ADB backend, uid 2000).
+    // api  -> Shizuku.newProcess / ShizukuRemoteProcess / readiness APIs (+ bundled rikka.sui.Sui)
+    // provider -> rikka.shizuku.ShizukuProvider declared in the manifest (the app must declare it).
+    // Version is pinned to the one already present in the offline Gradle cache / version catalog.
+    def shizukuVersion = libs.versions.shizuku.get()
+    implementation "dev.rikka.shizuku:api:$shizukuVersion"
+    implementation "dev.rikka.shizuku:provider:$shizukuVersion"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-Xmaxerrs' << '10000'
+}

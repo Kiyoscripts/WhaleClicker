@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Whale Clicker v2 — UI/UX Redesign</title>
+<style>
+  :root {
+    --bg: #F2F4F7;
+    --surface: #FFFFFF;
+    --surface-2: #F7F8FA;
+    --chip: #ECEFF4;
+    --border: #E2E7EF;
+    --txt: #111318;
+    --sub: #5F6672;
+    --accent: #1A62FF;
+    --accent-soft: #E7EFFF;
+    --green: #0A7D4A;
+    --green-soft: #E4F5EC;
+    --red: #D92D20;
+    --red-soft: #FDECEB;
+    --purple: #6D28D9;
+    --shadow: 0 12px 32px rgba(17, 19, 24, 0.14);
+    --overlay-alpha: 0.96;
+  }
+  [data-theme="dark"] {
+    --bg: #0D1117;
+    --surface: #161B22;
+    --surface-2: #1F2630;
+    --chip: #27303D;
+    --border: #303947;
+    --txt: #F3F6FA;
+    --sub: #9AA6B5;
+    --accent: #4D8AFF;
+    --accent-soft: #1B2B4B;
+    --green: #16A34A;
+    --green-soft: #132D1F;
+    --red: #EF4444;
+    --red-soft: #3B1B1B;
+    --purple: #A78BFA;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--txt);
+    transition: background .2s ease, color .2s ease;
+  }
+  header {
+    max-width: 1100px;
+    margin: 0 auto 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.02em; }
+  .subtitle { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--txt);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+  .btn.green { background: var(--green); color: #fff; border-color: transparent; }
+  .btn.red { background: var(--red); color: #fff; border-color: transparent; }
+  .grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+  }
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sub);
+    margin-bottom: 10px;
+  }
+  /* Phone app mockup */
+  .phone-card {
+    background: var(--bg);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .app-card {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .status-row { display: flex; gap: 12px; align-items: center; }
+  .badge-circle {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: var(--green); color: #fff;
+    display: grid; place-items: center; font-size: 18px; font-weight: 800;
+  }
+  .title { font-size: 15px; font-weight: 700; }
+  .desc { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .check-pill {
+    font-size: 11px; font-weight: 600;
+    padding: 7px 9px; border-radius: 10px;
+    background: var(--green-soft); color: var(--green);
+    display: flex; justify-content: space-between;
+  }
+  .check-pill.warn { background: var(--red-soft); color: var(--red); }
+  .row-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .row-btns .btn { flex: 1; text-align: center; padding: 10px 8px; border-radius: 12px; }
+  /* Edge-Docked Sidebar preview */
+  .phone-stage {
+    position: relative;
+    height: 360px;
+    border-radius: 22px;
+    background: linear-gradient(155deg, #1b2434 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+  }
+  .phone-hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: rgba(255,255,255,0.48);
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+    text-align: center;
+    padding: 0 72px;
+  }
+  .phone-hint strong { color: rgba(255,255,255,0.78); font-size: 13px; }
+  .sb-handle {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 82px;
+    border-radius: 10px 0 0 10px;
+    background: color-mix(in srgb, var(--surface) calc(var(--overlay-alpha) * 100%), transparent);
+    border: 1px solid var(--border);
+    border-right: 0;
+    box-shadow: -4px 6px 18px rgba(0,0,0,0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity .25s ease, width .15s ease, background .15s ease;
+    z-index: 3;
+  }
+  .sb-handle.left {
+    right: auto;
+    left: 0;
+    border-radius: 0 10px 10px 0;
+    border-left: 0;
+    border-right: 1px solid var(--border);
+    box-shadow: 4px 6px 18px rgba(0,0,0,0.28);
+  }
+  .sb-handle.dim { opacity: 0.44; }
+  .sb-handle:hover { opacity: 1; width: 17px; }
+  .sb-handle::before {
+    content: "";
+    width: 3px;
+    height: 36px;
+    border-radius: 99px;
+    background: var(--green);
+    transition: background .2s ease;
+  }
+  .sb-handle.paused::before { background: #D97706; }
+  .sb-handle.idle::before { background: var(--sub); }
+
+  .sb-rail {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%) translateX(108%);
+    width: 56px;
+    padding: 7px 6px;
+    border-radius: 18px 0 0 18px;
+    background: color-mix(in srgb, var(--surface) calc(var(--overlay-alpha) * 100%), transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-right: 0;
+    box-shadow: -8px 12px 28px rgba(0,0,0,0.34);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform .22s cubic-bezier(.2,.8,.2,1);
+    z-index: 4;
+  }
+  .sb-rail.open { transform: translateY(-50%) translateX(0); }
+  .sb-rail.left {
+    right: auto;
+    left: 0;
+    border-radius: 0 18px 18px 0;
+    border-left: 0;
+    border-right: 1px solid var(--border);
+    transform: translateY(-50%) translateX(-108%);
+    box-shadow: 8px 12px 28px rgba(0,0,0,0.34);
+  }
+  .sb-rail.left.open { transform: translateY(-50%) translateX(0); }
+  .sb-count {
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--sub);
+    padding: 2px 0;
+  }
+  .sb-sep {
+    width: 24px;
+    height: 1px;
+    background: var(--border);
+    margin: 1px 0;
+  }
+  .sb-rail .icon-btn { width: 40px; height: 40px; border-radius: 12px; }
+  .sb-rail .icon-btn.collapse { height: 28px; background: transparent; color: var(--sub); }
+
+  /* Minimal Floating Strip & Mini-Pill */
+  .stage {
+    position: relative;
+    border-radius: 18px;
+    padding: 26px 16px;
+    min-height: 200px;
+    background: linear-gradient(145deg, #1b2434 0%, #111827 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+  }
+  .strip {
+    background: color-mix(in srgb, var(--surface) calc(var(--overlay-alpha) * 100%), transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 260px;
+    transition: width .18s ease;
+  }
+  .strip-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .strip-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    border: 0;
+    background: var(--chip);
+    color: var(--txt);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform .08s ease;
+  }
+  .icon-btn svg, .step-btn svg, .mini-dot-btn svg, .badge-circle svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon-btn.play svg, .icon-btn.pause svg, .icon-btn.stop svg, .mini-dot-btn svg {
+    fill: currentColor;
+    stroke: none;
+  }
+  .step-btn svg { width: 14px; height: 14px; stroke-width: 2.4; }
+  .mini-dot-btn svg { width: 12px; height: 12px; }
+  .badge-circle svg { width: 22px; height: 22px; stroke-width: 2.5; }
+  .icon-btn:hover { background: color-mix(in srgb, var(--chip) 78%, var(--txt)); }
+  .icon-btn.play:hover { filter: brightness(1.08); background: var(--green); }
+  .icon-btn.pause:hover { filter: brightness(1.08); background: #B45309; }
+  .icon-btn.stop:hover { filter: brightness(1.08); background: var(--red); }
+  .icon-btn.ghost:hover { background: var(--chip); color: var(--txt); }
+  .step-btn:hover { background: var(--chip); color: var(--txt); }
+  .icon-btn.play { background: var(--green); color: #fff; }
+  .icon-btn.pause { background: #B45309; color: #fff; }
+  .icon-btn.stop { background: var(--red); color: #fff; }
+  .icon-btn.ghost { background: transparent; color: var(--sub); width: 30px; }
+  .counter {
+    flex: 1;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .counter small {
+    color: var(--sub);
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 4px;
+  }
+  .stepper {
+    flex: 1;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border-radius: 11px;
+    padding: 0 2px;
+  }
+  .step-btn {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    color: var(--sub);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+  }
+  .int-chip {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .strip.land {
+    width: 100%;
+    max-width: 470px;
+  }
+  .strip.land .strip-body {
+    flex-direction: row;
+    align-items: center;
+  }
+  .strip.land .counter { flex: 0 0 auto; }
+  .strip.land .stepper { flex: 1; }
+  .mini-pill {
+    background: color-mix(in srgb, var(--surface) calc(var(--overlay-alpha) * 100%), transparent);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    color: var(--txt);
+    border-radius: 999px;
+    padding: 4px 12px 4px 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .mini-dot-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+  }
+  .mini-pill.paused .mini-dot-btn {
+    background: var(--green);
+    font-size: 11px;
+  }
+  /* Sheet */
+  .sheet {
+    background: color-mix(in srgb, var(--surface) calc(var(--overlay-alpha) * 100%), transparent);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .sheet-head {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chip-tag {
+    font-size: 11px; font-weight: 700;
+    padding: 5px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .setting-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+  }
+  .setting-box .k { font-size: 11px; color: var(--sub); font-weight: 600; }
+  .setting-box .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
+  /* Crosshair pick HUD */
+  .crosshair {
+    width: 72px; height: 72px; border-radius: 50%;
+    border: 2px dashed #4D8AFF;
+    background: rgba(77,138,255,0.14);
+    display: grid; place-items: center;
+    position: relative;
+  }
+  .crosshair::after { content: "1"; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .hud-chip {
+    background: rgba(17,19,24,0.88);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body data-theme="light">
+<header>
+  <div>
+    <h1>Whale Clicker v2 — UI/UX Redesign</h1>
+    <div class="subtitle">WCAG AA contrast · Light/Dark + opacity · Unified onboarding · JSON backup · Drag-safe strip &amp; mini-pill</div>
+  </div>
+  <div class="controls">
+    <button class="btn primary" id="themeBtn" onclick="toggleTheme()">Dark mode</button>
+    <label style="font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;">
+      Opacity
+      <input type="range" min="40" max="100" value="96" oninput="document.documentElement.style.setProperty('--overlay-alpha', this.value/100)">
+    </label>
+  </div>
+</header>
+
+<main class="grid">
+  <!-- Edge-Docked Sidebar (NEW) -->
+  <section class="section-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+      <div class="label" style="margin:0;">Edge-Docked Sidebar (Replaces Bubble)</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" style="padding:4px 9px;font-size:11px;" id="sbSideBtn" onclick="toggleSbSide()">Dock: Right</button>
+        <button class="btn" style="padding:4px 9px;font-size:11px;" id="sbDimBtn" onclick="toggleSbDim()">Auto-dim</button>
+      </div>
+    </div>
+    <div class="phone-stage" id="sbStage">
+      <div class="phone-hint">
+        <strong>Tap the edge handle to expand</strong>
+        <span>Drag handle vertically · flip Left/Right above</span>
+      </div>
+
+      <div class="sb-handle" id="sbHandle" title="Tap to expand, drag vertically" onclick="if(!sbDragged) setSbOpen(true)"></div>
+
+      <div class="sb-rail open" id="sbRail">
+        <button class="icon-btn play" id="sbPlayBtn" aria-label="Pause" onclick="toggleSbRun()">
+          <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+        </button>
+        <button class="icon-btn stop" aria-label="Stop" onclick="stopSbRun()">
+          <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+        </button>
+        <div class="sb-count" id="sbCount">128×</div>
+        <div class="sb-sep"></div>
+        <button class="icon-btn" aria-label="Add target">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
+        </button>
+        <button class="icon-btn" aria-label="Settings">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--chip)"/><circle cx="15" cy="12" r="2" fill="var(--chip)"/><circle cx="10" cy="17" r="2" fill="var(--chip)"/></svg>
+        </button>
+        <button class="icon-btn" aria-label="More">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn collapse" id="sbCollapseBtn" aria-label="Collapse" onclick="setSbOpen(false)">
+          <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- App Home -->
+  <section class="section-card">
+    <div class="label">1 · App Home (MainActivity v2)</div>
+    <div class="phone-card">
+      <div class="app-card">
+        <div class="status-row">
+          <div class="badge-circle">
+            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <div>
+            <div class="title">Ready on Shizuku</div>
+            <div class="desc">Persistent shell active · uid 2000</div>
+          </div>
+        </div>
+        <div class="checklist">
+          <div class="check-pill"><span>Overlay</span><span>OK</span></div>
+          <div class="check-pill"><span>Shizuku</span><span>OK</span></div>
+          <div class="check-pill"><span>Battery</span><span>OK</span></div>
+          <div class="check-pill warn"><span>Watchdog</span><span>OFF</span></div>
+        </div>
+        <div class="row-btns">
+          <button class="btn primary">Launch Floating Bar</button>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="title">Profiles backup (JSON)</div>
+        <div class="desc">SAF export/import + clipboard copy (schema v1)</div>
+        <div class="row-btns">
+          <button class="btn primary">Export</button>
+          <button class="btn">Import</button>
+          <button class="btn">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Strip -->
+  <section class="section-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="label" style="margin:0;">2 · Floating Strip (Minimal + Mini-Pill)</div>
+      <button class="btn" style="padding:4px 9px;font-size:11px;" id="orientBtn" onclick="toggleOrient()">Landscape</button>
+    </div>
+    <div class="stage">
+      <div class="strip" id="demoStrip">
+        <div class="strip-body">
+          <div class="strip-row">
+            <button class="icon-btn play" id="playPauseBtn" aria-label="Pause" onclick="toggleRunState()">
+              <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+            </button>
+            <button class="icon-btn stop" aria-label="Stop" onclick="stopRun()">
+              <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+            </button>
+            <div class="counter" id="liveCount">128× <small>02:14</small></div>
+            <button class="icon-btn ghost" aria-label="Collapse">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+            </button>
+          </div>
+          <div class="strip-row">
+            <div class="stepper">
+              <button class="step-btn" aria-label="Decrease" onclick="stepInt(-50)">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+              </button>
+              <div class="int-chip" id="intVal">500 ms</div>
+              <button class="step-btn" aria-label="Increase" onclick="stepInt(50)">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <button class="icon-btn" aria-label="Add point">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
+            </button>
+            <button class="icon-btn" aria-label="Settings">
+              <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--chip)"/><circle cx="15" cy="12" r="2" fill="var(--chip)"/><circle cx="10" cy="17" r="2" fill="var(--chip)"/></svg>
+            </button>
+            <button class="icon-btn" aria-label="More">
+              <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-pill" id="miniPill" onclick="toggleRunState()">
+        <span class="mini-dot-btn" id="miniDot">
+          <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+        </span>
+        <span id="miniTxt">02:14 · 128×</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings Sheet (2-col) -->
+  <section class="section-card" style="grid-column: span 1;">
+    <div class="label">3 · Settings Sheet (2-Column Responsive)</div>
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <div class="title">Whale Settings</div>
+          <div class="desc">Humanizer + Profiles + Overlay</div>
+        </div>
+        <span class="chip-tag">Shizuku</span>
+      </div>
+      <div class="setting-box">
+        <div class="k">Interval (presets)</div>
+        <div class="v">500 ms</div>
+      </div>
+      <div class="setting-box">
+        <div class="k">Loop cycles</div>
+        <div class="v">∞ Forever</div>
+      </div>
+      <div class="setting-box">
+        <div class="k">Humanizer</div>
+        <div class="v">AR(1) + 2D Gauss</div>
+      </div>
+      <div class="setting-box">
+        <div class="k">Overlay Opacity</div>
+        <div class="v">96%</div>
+      </div>
+      <div class="row-btns" style="grid-column: 1 / -1; margin-top: 2px;">
+        <button class="btn primary">Profiles…</button>
+        <button class="btn">Opacity</button>
+        <button class="btn red">Close App</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pick / Drag HUD -->
+  <section class="section-card">
+    <div class="label">4 · Clamped Marker Drag &amp; Crosshair HUD</div>
+    <div class="stage">
+      <div class="hud-chip">x: 540 · y: 1218 · clamped</div>
+      <div class="crosshair"></div>
+      <div class="desc" style="color:#cbd5e1;text-align:center;">ACTION_CANCEL restores previous coords · stays inside safe insets</div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M6.5 4.8a1 1 0 0 1 1.5-.86l11.2 7.2a1 1 0 0 1 0 1.72L8 20.06a1 1 0 0 1-1.5-.86V4.8Z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>';
+  const ICON_STOP = '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
+  function toggleTheme() {
+    const body = document.body;
+    const dark = body.getAttribute('data-theme') !== 'dark';
+    body.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.getElementById('themeBtn').textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  let runState = 'running';
+  let intervalMs = 500;
+  function toggleRunState() {
+    const btn = document.getElementById('playPauseBtn');
+    const pill = document.getElementById('miniPill');
+    const dot = document.getElementById('miniDot');
+    const txt = document.getElementById('miniTxt');
+    if (runState === 'running') {
+      runState = 'paused';
+      btn.className = 'icon-btn pause'; btn.innerHTML = ICON_PLAY;
+      pill.classList.add('paused'); dot.innerHTML = ICON_PLAY; txt.textContent = 'Paused · 128×';
+    } else {
+      runState = 'running';
+      btn.className = 'icon-btn play'; btn.innerHTML = ICON_PAUSE;
+      pill.classList.remove('paused'); dot.innerHTML = ICON_STOP; txt.textContent = '02:14 · 128×';
+    }
+  }
+  function stopRun() {
+    runState = 'idle';
+    const btn = document.getElementById('playPauseBtn');
+    const pill = document.getElementById('miniPill');
+    btn.className = 'icon-btn play'; btn.innerHTML = ICON_PLAY;
+    pill.classList.add('paused');
+    document.getElementById('miniDot').innerHTML = ICON_PLAY;
+    document.getElementById('miniTxt').textContent = 'Ready';
+  }
+  function stepInt(delta) {
+    intervalMs = Math.max(20, Math.min(5000, intervalMs + delta));
+    document.getElementById('intVal').textContent = intervalMs + ' ms';
+  }
+  function toggleOrient() {
+    const isLand = document.getElementById('demoStrip').classList.toggle('land');
+    document.getElementById('orientBtn').textContent = isLand ? 'Portrait' : 'Landscape';
+  }
+
+  // Edge-Docked Sidebar interactions
+  const ICON_CHEV_R = '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+  const ICON_CHEV_L = '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';
+  let sbState = 'running';
+  let sbLeft = false;
+  let sbDragged = false;
+  function setSbOpen(open) {
+    const rail = document.getElementById('sbRail');
+    const handle = document.getElementById('sbHandle');
+    rail.classList.toggle('open', open);
+    handle.style.visibility = open ? 'hidden' : 'visible';
+  }
+  function toggleSbSide() {
+    sbLeft = !sbLeft;
+    document.getElementById('sbHandle').classList.toggle('left', sbLeft);
+    document.getElementById('sbRail').classList.toggle('left', sbLeft);
+    document.getElementById('sbSideBtn').textContent = sbLeft ? 'Dock: Left' : 'Dock: Right';
+    document.getElementById('sbCollapseBtn').innerHTML = sbLeft ? ICON_CHEV_L : ICON_CHEV_R;
+  }
+  function toggleSbDim() {
+    const dim = document.getElementById('sbHandle').classList.toggle('dim');
+    document.getElementById('sbDimBtn').textContent = dim ? 'Dimmed' : 'Auto-dim';
+    if (dim) setSbOpen(false);
+  }
+  function toggleSbRun() {
+    const btn = document.getElementById('sbPlayBtn');
+    const handle = document.getElementById('sbHandle');
+    if (sbState === 'running') {
+      sbState = 'paused';
+      btn.className = 'icon-btn pause'; btn.innerHTML = ICON_PLAY;
+      handle.classList.remove('idle'); handle.classList.add('paused');
+    } else {
+      sbState = 'running';
+      btn.className = 'icon-btn play'; btn.innerHTML = ICON_PAUSE;
+      handle.classList.remove('idle', 'paused');
+    }
+  }
+  function stopSbRun() {
+    sbState = 'idle';
+    const btn = document.getElementById('sbPlayBtn');
+    const handle = document.getElementById('sbHandle');
+    btn.className = 'icon-btn play'; btn.innerHTML = ICON_PLAY;
+    handle.classList.remove('paused'); handle.classList.add('idle');
+    document.getElementById('sbCount').textContent = '0×';
+  }
+  // Drag handle vertically inside phone stage
+  (function() {
+    const stage = document.getElementById('sbStage');
+    const handle = document.getElementById('sbHandle');
+    const rail = document.getElementById('sbRail');
+    let dragging = false, startY = 0, origTop = 0;
+    handle.addEventListener('pointerdown', (e) => {
+      dragging = true; sbDragged = false; startY = e.clientY;
+      origTop = handle.offsetTop;
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dy = e.clientY - startY;
+      if (Math.abs(dy) > 4) sbDragged = true;
+      const h = stage.clientHeight;
+      const y = Math.max(46, Math.min(h - 46, origTop + dy));
+      handle.style.top = y + 'px';
+      rail.style.top = Math.max(138, Math.min(h - 138, y)) + 'px';
+    });
+    handle.addEventListener('pointerup', () => { dragging = false; });
+    handle.addEventListener('pointercancel', () => { dragging = false; });
+  })();
+</script>
+</body>
+</html>
