@@ -84,6 +84,17 @@ public final class A implements View.OnTouchListener {
                     return true;
                 }
                 if (this.f) {
+                    // [V5] Horizontal inward swipe (>= 32dp) opens the sidebar rail immediately.
+                    float dxSwipe = motionEvent.getRawX() - this.b;
+                    float dySwipe = motionEvent.getRawY() - this.c;
+                    int swipeThresh = SidebarUi.dp(rootFloatService4, 32.0f);
+                    boolean wasRight = rootFloatService4.sp.getBoolean(SidebarUi.PREF_DOCK_RIGHT, true);
+                    boolean inward = wasRight ? (dxSwipe <= -swipeThresh) : (dxSwipe >= swipeThresh);
+                    if (inward && Math.abs(dxSwipe) > Math.abs(dySwipe) * 1.4f) {
+                        SidebarUi.brighten(rootFloatService4.ball);
+                        rootFloatService4.openPanel();
+                        return true;
+                    }
                     // [V2] snap the sidebar handle flush to the nearest left/right edge; persist normalized Y ratio.
                     OverlayBounds b5 = rootFloatService4.boundsOrDefault();
                     int bw5 = SidebarUi.dp(rootFloatService4, SidebarUi.HIT_W_DP);
@@ -154,6 +165,17 @@ public final class A implements View.OnTouchListener {
                     return true;
                 }
                 if (this.f) {
+                    // [V5] Horizontal inward swipe (>= 32dp) opens the sidebar rail immediately.
+                    float dxSwipe2 = motionEvent.getRawX() - this.b;
+                    float dySwipe2 = motionEvent.getRawY() - this.c;
+                    int swipeThresh2 = SidebarUi.dp(tapService4, 32.0f);
+                    boolean wasRight2 = tapService4.sp.getBoolean(SidebarUi.PREF_DOCK_RIGHT, true);
+                    boolean inward2 = wasRight2 ? (dxSwipe2 <= -swipeThresh2) : (dxSwipe2 >= swipeThresh2);
+                    if (inward2 && Math.abs(dxSwipe2) > Math.abs(dySwipe2) * 1.4f) {
+                        SidebarUi.brighten(tapService4.ball);
+                        tapService4.openPanel();
+                        return true;
+                    }
                     // [V2] snap the sidebar handle flush to the nearest left/right edge; persist normalized Y ratio.
                     OverlayBounds b5 = tapService4.boundsOrDefault();
                     int bw5 = SidebarUi.dp(tapService4, SidebarUi.HIT_W_DP);

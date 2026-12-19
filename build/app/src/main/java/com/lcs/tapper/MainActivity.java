@@ -739,7 +739,7 @@ public class MainActivity extends Activity {
         if (ShellGuard.isUserClosed(this)) {
             return;
         }
-        if (TapService.isConnected() || isServiceOn() || RootFloatService.isRunning()) {
+        if (TapService.isConnected() || isServiceOn() || RootFloatService.isRunning() || sAutoApplied) {
             return;
         }
         long jCurrentTimeMillis = System.currentTimeMillis();

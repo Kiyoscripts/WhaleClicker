@@ -1346,19 +1346,20 @@ public class RootFloatService extends Service implements RunState.Host {
         if (this.menu != null) {
             return;
         }
+        syncTheme();
         FrameLayout frameLayout = new FrameLayout(this);
         frameLayout.setBackgroundColor(855638016);
         int i = 4;
         frameLayout.setOnClickListener(new C(this, i));
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setBackground(round(-1, 28.0f));
+        linearLayout.setBackground(roundStroke(P_CARD, 22.0f, P_BORDER));
         linearLayout.setPadding(dp(6.0f), dp(10.0f), dp(6.0f), dp(10.0f));
-        frameLayout.addView(linearLayout, new FrameLayout.LayoutParams(dp(300.0f), -2, 17));
+        frameLayout.addView(cardScroll(linearLayout, 300.0f));
         TextView textView = new TextView(this);
         textView.setText("Choose a feature to add");
         textView.setTextSize(16.0f);
-        textView.setTextColor(-15658216);
+        textView.setTextColor(P_TXT);
         textView.setTypeface(Typeface.DEFAULT_BOLD);
         textView.setPadding(dp(16.0f), dp(6.0f), dp(16.0f), dp(10.0f));
         linearLayout.addView(textView);
@@ -1367,7 +1368,7 @@ public class RootFloatService extends Service implements RunState.Host {
         linearLayout2.setOrientation(1);
         scrollView.addView(linearLayout2);
         int i2 = 0;
-        linearLayout.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
+        linearLayout.addView(scrollView, new LinearLayout.LayoutParams(-1, -2));
         int i3 = 2;
         int[] iArr = {0, 1, 2, 3};
         while (i2 < i) {
@@ -1375,7 +1376,7 @@ public class RootFloatService extends Service implements RunState.Host {
             TextView textView2 = new TextView(this);
             textView2.setText(NAMES[iArr[i2]]);
             textView2.setTextSize(15.0f);
-            textView2.setTextColor(-15000546);
+            textView2.setTextColor(P_TXT);
             textView2.setPadding(dp(18.0f), dp(14.0f), dp(18.0f), dp(14.0f));
             textView2.setOnClickListener(new ViewOnClickListenerC0021w(this, i4, i3));
             linearLayout2.addView(textView2, new LinearLayout.LayoutParams(-1, -2));
@@ -1385,7 +1386,7 @@ public class RootFloatService extends Service implements RunState.Host {
         TextView textView3 = new TextView(this);
         textView3.setText("Cancel");
         textView3.setTextSize(15.0f);
-        textView3.setTextColor(-15047937);
+        textView3.setTextColor(P_ACCENT);
         textView3.setTypeface(Typeface.DEFAULT_BOLD);
         textView3.setGravity(17);
         textView3.setPadding(dp(18.0f), dp(12.0f), dp(18.0f), dp(16.0f));
@@ -1641,21 +1642,20 @@ public class RootFloatService extends Service implements RunState.Host {
         return lp;
     }
 
-    /** Row 1 (portrait) / leading group (landscape): ▶/■ · live counter · ✕ collapse. */
+    /** Row 1 (portrait) / leading group (landscape): vector play/stop · live counter · vector close. */
     private void addPlayRow(LinearLayout row, boolean compact) {
-        Button play = btn(this.running ? "■" : "▶", this.running ? P_RED : P_GREEN, P_CARD);
-        play.setTextSize(compact ? 17.0f : 18.0f);
-        play.setContentDescription(this.running ? "Stop" : "Start");
-        play.setOnClickListener(new View.OnClickListener() {
+        boolean any = RunState.isAnyRunning();
+        boolean paused = PauseController.isPaused();
+        int playIcon = (any && !paused) ? R.drawable.ic_pause : R.drawable.ic_play;
+        int playBg = paused ? ThemePalette.of(this).amber : P_GREEN;
+        android.widget.ImageButton play = vectorBtn(playIcon, paused ? "Resume" : (any ? "Pause" : "Start"), playBg, 0xFFFFFFFF, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // [WAVE9] S3: self-diagnosing press - our own flag, the GLOBAL state, who is running
-                // and the worker's thread state, so one press settles the diagnosis for good.
+                HapticHelper.tick(v);
                 Log.i("WhaleStop", "root strip press: own=" + running
                         + " any=" + RunState.isAnyRunning()
                         + " running=" + RunState.runningHosts()
                         + " worker=" + RunState.workerState(worker));
-                // [WAVE9] S2: act on the GLOBAL state, so this press stops WHICHEVER host runs.
                 if (RunState.isAnyRunning()) {
                     stopTap(true);
                 } else {
@@ -1665,7 +1665,7 @@ public class RootFloatService extends Service implements RunState.Host {
             }
         });
         row.addView(play, new LinearLayout.LayoutParams(dp(48.0f), dp(48.0f)));
-        this.panelStartBtn = play;
+        this.railPlayBtn = play;
 
         TextView counter = tv(counterText(), 12.0f, P_TXT, true);
         counter.setGravity(17);
@@ -1677,9 +1677,7 @@ public class RootFloatService extends Service implements RunState.Host {
         clp.leftMargin = dp(4.0f);
         row.addView(counter, clp);
 
-        // [WAVE8] collapse is NEUTRAL grey (never red): it is reversible. It sits right after the
-        // counter in BOTH orientations, so the control order is identical portrait vs landscape.
-        TextView close = iconBtn("✕", "Collapse to the bubble", P_TXT, new View.OnClickListener() {
+        View close = vectorBtn(R.drawable.ic_close, "Collapse sidebar", P_CHIP, P_TXT, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 closePanel();
@@ -1817,10 +1815,33 @@ public class RootFloatService extends Service implements RunState.Host {
      * timing steppers (plus the new Loop control), Profiles and Options — i.e. everything that used to
      * live in the always-on panel. Opened only from the strip's ⚙ .
      */
+    private void closeSheetNow() {
+        FrameLayout frameLayout = this.sheet;
+        this.sheet = null;
+        this.sheetCard = null;
+        this.info = null;
+        this.listBox = null;
+        this.panelScroll = null;
+        this.panelBody = null;
+        this.panelColA = null;
+        this.panelColB = null;
+        if (frameLayout != null) {
+            try {
+                this.wm.removeViewImmediate(frameLayout);
+            } catch (Throwable ignored) {
+                try { this.wm.removeView(frameLayout); } catch (Throwable ignored2) {}
+            }
+        }
+    }
+
     public void openSheet() {
         if (this.sheet != null) {
             return;
         }
+        openSheetInternal(true);
+    }
+
+    private void openSheetInternal(boolean animate) {
         syncTheme();
         if (this.panel != null) {
             closePanel();
@@ -1880,8 +1901,8 @@ public class RootFloatService extends Service implements RunState.Host {
             int next = (this.sp.getInt(ThemePalette.PREF_THEME, 0) + 1) % 3;
             this.sp.edit().putInt(ThemePalette.PREF_THEME, next).apply();
             SidebarUi.updateSide(this, this.ball, this.sp.getBoolean(SidebarUi.PREF_DOCK_RIGHT, true));
-            closeSheet();
-            openSheet();
+            closeSheetNow();
+            openSheetInternal(false);
         });
         LinearLayout.LayoutParams b1Lp = new LinearLayout.LayoutParams(0, -2, 1.0f);
         b1Lp.rightMargin = dp(8.0f);
@@ -1892,8 +1913,8 @@ public class RootFloatService extends Service implements RunState.Host {
         LinearLayout boxHuman = sheetStatBox(tp, "Humanizer", curPreset.label, v -> {
             com.lcs.tapper.human.HumanizerPreset next = curPreset.next();
             this.sp.edit().putInt(com.lcs.tapper.human.HumanizerPreset.PREF_KEY, next.id).apply();
-            closeSheet();
-            openSheet();
+            closeSheetNow();
+            openSheetInternal(false);
         });
         qtRow1.addView(boxHuman, new LinearLayout.LayoutParams(0, -2, 1.0f));
         card.addView(qtRow1, qt1Lp);
@@ -1958,8 +1979,10 @@ public class RootFloatService extends Service implements RunState.Host {
         this.sheetCard = card;
         try {
             this.wm.addView(layer, overlayParams(-1, -1, 8388659, 0, 0));
-            popIn(card);
-            fadeIn(layer);
+            if (animate) {
+                popIn(card);
+                fadeIn(layer);
+            }
         } catch (Throwable th) {
             this.sheet = null;
             this.sheetCard = null;
@@ -2805,7 +2828,8 @@ public class RootFloatService extends Service implements RunState.Host {
                     LinearLayout linearLayout = new LinearLayout(this);
                     int i5 = 1;
                     linearLayout.setOrientation(1);
-                    linearLayout.setBackground(roundStroke(-1, 26.0f, -1512206));
+                    syncTheme();
+                    linearLayout.setBackground(roundStroke(P_CARD, 26.0f, P_BORDER));
                     linearLayout.setPadding(dp(16.0f), dp(14.0f), dp(16.0f), dp(14.0f));
                     linearLayout.setOnClickListener(new ViewOnClickListenerC0017s(this, i5));
                     TextView textView = new TextView(this);
