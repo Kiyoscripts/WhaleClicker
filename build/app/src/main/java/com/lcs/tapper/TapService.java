@@ -4144,6 +4144,22 @@ public class TapService extends AccessibilityService implements RunState.Host {
             closePointPanel();
             return;
         }
+        // [V8] PathPreviewView: draw dashed directional arrows connecting consecutive tap targets.
+        if (list != null && list.size() >= 2) {
+            try {
+                java.util.List<int[]> pathPts = new java.util.ArrayList<>(list.size());
+                for (a0 pa : list) {
+                    pathPts.add(new int[]{pa.b, pa.c});
+                }
+                PathPreviewView ppv = new PathPreviewView(this);
+                ppv.setPoints(pathPts);
+                WindowManager.LayoutParams pplp = overlayParams(-1, -1, 8388659, 0, 0);
+                pplp.flags |= 16 | 8; // FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE
+                this.wm.addView(ppv, pplp);
+                this.lineViews.add(ppv);
+            } catch (Throwable ignored) {
+            }
+        }
         int i6 = 0;
         for (a0 a0Var : list) {
             i6++;
@@ -5247,7 +5263,40 @@ public class TapService extends AccessibilityService implements RunState.Host {
      * panel, keyword dialogs, the marks canvas, markers/swipe lines and every dialog layer. Idempotent
      * and safe to call at any time. Reuses the WAVE9 {@link #dropCaptureLayers()} plus every close path.
      */
+    // [V8] Floating XY crosshair readout badge shown above marker dots while dragging.
+    private TextView crosshairHudView;
+    private WindowManager.LayoutParams crosshairHudLp;
+
+    public void showCrosshairHud(int x, int y) {
+        try {
+            if (this.crosshairHudView == null) {
+                this.crosshairHudView = CrosshairHud.createBadge(this);
+                this.crosshairHudLp = overlayParams(-2, -2, 8388659, 0, 0);
+                this.crosshairHudLp.flags |= 16 | 8; // FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE
+                this.wm.addView(this.crosshairHudView, this.crosshairHudLp);
+            }
+            CrosshairHud.update(this.crosshairHudView, x, y);
+            OverlayBounds ob = boundsOrDefault();
+            int bw = dp(120.0f);
+            int bh = dp(32.0f);
+            this.crosshairHudLp.x = OverlayBounds.clamp(x - (bw / 2), ob.left, Math.max(ob.left, ob.right - bw));
+            this.crosshairHudLp.y = OverlayBounds.clamp(y - dp(68.0f), ob.top, Math.max(ob.top, ob.bottom - bh));
+            this.wm.updateViewLayout(this.crosshairHudView, this.crosshairHudLp);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public void hideCrosshairHud() {
+        TextView v = this.crosshairHudView;
+        this.crosshairHudView = null;
+        this.crosshairHudLp = null;
+        if (v != null) {
+            safeRemove(v);
+        }
+    }
+
     public void hardTearDownOverlays() {
+        hideCrosshairHud();
         View[] layers = {this.ball, this.tipView, this.marksView, this.menu, this.panel, this.sheet,
                 this.picker, this.recLayer, this.ticketPickLayer, this.pointPanel, this.profLayer,
                 this.recDetailLayer, this.recParamLayer, this.renameLayer, this.kwLayer, this.kwDialog,

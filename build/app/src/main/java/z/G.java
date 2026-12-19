@@ -56,6 +56,7 @@ public final class G implements View.OnTouchListener {
                 if (actionMasked != 0) {
                     if (actionMasked == 1) {
                         RootFloatService rootFloatService = (RootFloatService) service;
+                        rootFloatService.hideCrosshairHud();
                         if (rootFloatService.running) {
                             return true;
                         }
@@ -68,6 +69,7 @@ public final class G implements View.OnTouchListener {
                         return true;
                     }
                     if (actionMasked == 3) {
+                        ((RootFloatService) service).hideCrosshairHud();
                         layoutParams.x = this.d;
                         layoutParams.y = this.e;
                         this.f = false;
@@ -95,6 +97,7 @@ public final class G implements View.OnTouchListener {
                                 ((RootFloatService) service).wm.updateViewLayout(view, layoutParams);
                             } catch (Throwable unused) {
                             }
+                            rootFloatService2.showCrosshairHud(layoutParams.x + (i13 / 2), layoutParams.y + (i13 / 2));
                             H act = RootFloatService.getAct(i11);
                             if (act == null || act.a != 1) {
                                 return true;
@@ -134,6 +137,7 @@ public final class G implements View.OnTouchListener {
                 if (actionMasked2 != 0) {
                     if (actionMasked2 == 1) {
                         TapService tapService = (TapService) service;
+                        tapService.hideCrosshairHud();
                         if (tapService.running) {
                             return true;
                         }
@@ -146,6 +150,7 @@ public final class G implements View.OnTouchListener {
                         return true;
                     }
                     if (actionMasked2 == 3) {
+                        ((TapService) service).hideCrosshairHud();
                         layoutParams.x = this.d;
                         layoutParams.y = this.e;
                         this.f = false;
@@ -173,6 +178,7 @@ public final class G implements View.OnTouchListener {
                                 ((TapService) service).wm.updateViewLayout(view, layoutParams);
                             } catch (Throwable unused2) {
                             }
+                            tapService2.showCrosshairHud(layoutParams.x + (i13 / 2), layoutParams.y + (i13 / 2));
                             a0 act2 = TapService.getAct(i11);
                             if (act2 == null || act2.a != 1) {
                                 return true;
