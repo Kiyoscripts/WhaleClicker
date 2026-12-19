@@ -80,7 +80,20 @@ import z.ViewOnClickListenerC0021w;
 import z.r;
 
 /* JADX INFO: loaded from: classes.dex */
-public class RootFloatService extends Service implements RunState.Host {
+public class RootFloatService extends Service implements RunState.Host, OverlayHostController {
+    private final ActionHistory actionHistory = new ActionHistory(32);
+    private boolean restoringHistory = false;
+
+    @Override public int windowType() { return 2038; }
+    @Override public String hostName() { return "root"; }
+    @Override public InputInjectorFactory.Preference mapLegacyInjectMode(int mode) {
+        if (mode == 1) return InputInjectorFactory.Preference.SHIZUKU;
+        if (mode == 3) return InputInjectorFactory.Preference.ACCESSIBILITY;
+        return InputInjectorFactory.Preference.AUTO;
+    }
+    @Override public void startRun() { startTap(); }
+    @Override public void stopRun() { stopTap(true); }
+    @Override public void closeApp() { closeAppNow(); }
     public static final int A_BACK = 6;
     public static final int A_CLICK = 0;
     public static final int A_DOUBLE = 2;
@@ -2240,6 +2253,16 @@ public class RootFloatService extends Service implements RunState.Host {
         addCell(row, delLast);
         addCell(row, clear);
         sec.addView(row, rowLp);
+        LinearLayout histRow = buttonRow();
+        LinearLayout.LayoutParams histLp = new LinearLayout.LayoutParams(-1, -2);
+        histLp.topMargin = dp(6.0f);
+        Button undoBtn = btn("Undo", P_CHIP, P_TXT);
+        undoBtn.setOnClickListener(v -> { HapticHelper.tick(v); undoLast(); });
+        Button redoBtn = btn("Redo", P_CHIP, P_TXT);
+        redoBtn.setOnClickListener(v -> { HapticHelper.tick(v); redoLast(); });
+        addCell(histRow, undoBtn);
+        addCell(histRow, redoBtn);
+        sec.addView(histRow, histLp);
         col.addView(sec, new LinearLayout.LayoutParams(-1, -2));
     }
 
@@ -3788,17 +3811,62 @@ public class RootFloatService extends Service implements RunState.Host {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public void save() {
+    private String serializeActsBlob() {
         StringBuilder sb = new StringBuilder();
         synchronized (this.acts) {
             for (H h : this.acts) {
-                // [WAVE5] B5: canonical 10-field format (root has no keyword → "").
                 sb.append(ProfileCodec.encodeEntry(h.a, h.b, h.c, h.d, h.e, h.f, h.g, h.h, h.i, ""));
                 sb.append(';');
             }
         }
-        // [WAVE5] B5: version-tagged blob, readable losslessly by TapService too.
-        String acts = ProfileCodec.versioned(sb.toString());
+        return ProfileCodec.versioned(sb.toString());
+    }
+
+    private void applyActsBlob(String blob) {
+        List<ProfileCodec.Action> decoded = ProfileCodec.decode(blob);
+        synchronized (this.acts) {
+            this.acts.clear();
+            for (ProfileCodec.Action a : decoded) {
+                this.acts.add(new H(a.type(), a.x(), a.y(), a.x2(), a.y2(), a.interval(), a.count(), a.touch(), a.jitter()));
+            }
+        }
+        this.restoringHistory = true;
+        try {
+            save();
+        } finally {
+            this.restoringHistory = false;
+        }
+        refreshMarks();
+        refreshInfo();
+    }
+
+    public void undoLast() {
+        String cur = serializeActsBlob();
+        String prev = this.actionHistory.undo(cur);
+        if (prev == null) {
+            toast("Nothing to undo");
+            return;
+        }
+        applyActsBlob(prev);
+        toast("Undone");
+    }
+
+    public void redoLast() {
+        String cur = serializeActsBlob();
+        String next = this.actionHistory.redo(cur);
+        if (next == null) {
+            toast("Nothing to redo");
+            return;
+        }
+        applyActsBlob(next);
+        toast("Redone");
+    }
+
+    public void save() {
+        if (!this.restoringHistory && this.sp != null) {
+            this.actionHistory.record(this.sp.getString("acts", ""));
+        }
+        String acts = serializeActsBlob();
         this.sp.edit().putInt("interval", this.interval).putBoolean("correctOffset", this.correctOffset).putInt("offsetX", this.offsetX).putInt("offsetY", this.offsetY).putBoolean("showMarks", this.showMarks).putInt("execMode", this.execMode).putFloat("speedScale", this.speedScale).putInt("loopTotal", this.loopTotal).putString("acts", acts).apply();
     }
 

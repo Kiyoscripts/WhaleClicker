@@ -96,7 +96,20 @@ import z.c0;
 import z.d0;
 
 /* JADX INFO: loaded from: classes.dex */
-public class TapService extends AccessibilityService implements RunState.Host {
+public class TapService extends AccessibilityService implements RunState.Host, OverlayHostController {
+    private final ActionHistory actionHistory = new ActionHistory(32);
+    private boolean restoringHistory = false;
+
+    @Override public int windowType() { return 2032; }
+    @Override public String hostName() { return "a11y"; }
+    @Override public InputInjectorFactory.Preference mapLegacyInjectMode(int mode) {
+        if (mode == 1 || mode == 2) return InputInjectorFactory.Preference.SHIZUKU;
+        if (mode == 3) return InputInjectorFactory.Preference.ACCESSIBILITY;
+        return InputInjectorFactory.Preference.AUTO;
+    }
+    @Override public void startRun() { startTap(); }
+    @Override public void stopRun() { stopTap(true); }
+    @Override public void closeApp() { closeAppNow(); }
     public static final int A_BACK = 6;
     public static final int A_CLICK = 0;
     public static final int A_DOUBLE = 2;
@@ -2719,6 +2732,16 @@ public class TapService extends AccessibilityService implements RunState.Host {
         addCell(row, delLast);
         addCell(row, clear);
         sec.addView(row, rowLp);
+        LinearLayout histRow = buttonRow();
+        LinearLayout.LayoutParams histLp = new LinearLayout.LayoutParams(-1, -2);
+        histLp.topMargin = dp(6.0f);
+        Button undoBtn = btn("Undo", P_CHIP, P_TXT);
+        undoBtn.setOnClickListener(v -> { HapticHelper.tick(v); undoLast(); });
+        Button redoBtn = btn("Redo", P_CHIP, P_TXT);
+        redoBtn.setOnClickListener(v -> { HapticHelper.tick(v); redoLast(); });
+        addCell(histRow, undoBtn);
+        addCell(histRow, redoBtn);
+        sec.addView(histRow, histLp);
         col.addView(sec, new LinearLayout.LayoutParams(-1, -2));
     }
 
@@ -4526,7 +4549,7 @@ public class TapService extends AccessibilityService implements RunState.Host {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public void save() {
+    private String serializeActsBlob() {
         StringBuilder sb = new StringBuilder();
         synchronized (this.acts) {
             for (a0 a0Var : this.acts) {
@@ -4535,8 +4558,56 @@ public class TapService extends AccessibilityService implements RunState.Host {
                 sb.append(';');
             }
         }
-        // [WAVE5] B5: canonical 10-field, version-tagged blob so RootFloatService reads it losslessly.
-        String acts = ProfileCodec.versioned(sb.toString());
+        return ProfileCodec.versioned(sb.toString());
+    }
+
+    private void applyActsBlob(String blob) {
+        List<ProfileCodec.Action> decoded = ProfileCodec.decode(blob);
+        synchronized (this.acts) {
+            this.acts.clear();
+            for (ProfileCodec.Action a : decoded) {
+                a0 item = new a0(a.type(), a.x(), a.y(), a.x2(), a.y2(), a.interval(), a.count(), a.touch(), a.jitter());
+                item.j = a.keyword == null ? "" : a.keyword;
+                this.acts.add(item);
+            }
+        }
+        this.restoringHistory = true;
+        try {
+            save();
+        } finally {
+            this.restoringHistory = false;
+        }
+        refreshMarks();
+        refreshInfo();
+    }
+
+    public void undoLast() {
+        String cur = serializeActsBlob();
+        String prev = this.actionHistory.undo(cur);
+        if (prev == null) {
+            toast("Nothing to undo");
+            return;
+        }
+        applyActsBlob(prev);
+        toast("Undone");
+    }
+
+    public void redoLast() {
+        String cur = serializeActsBlob();
+        String next = this.actionHistory.redo(cur);
+        if (next == null) {
+            toast("Nothing to redo");
+            return;
+        }
+        applyActsBlob(next);
+        toast("Redone");
+    }
+
+    public void save() {
+        if (!this.restoringHistory && this.sp != null) {
+            this.actionHistory.record(this.sp.getString("acts", ""));
+        }
+        String acts = serializeActsBlob();
         this.sp.edit().putInt("interval", this.interval).putBoolean("correctOffset", this.correctOffset).putInt("offsetX", this.offsetX).putInt("offsetY", this.offsetY).putBoolean("showMarks", this.showMarks).putInt("execMode", this.execMode).putFloat("speedScale", this.speedScale).putInt("loopTotal", this.loopTotal).putString("acts", acts).apply();
     }
 
@@ -5388,13 +5459,24 @@ public class TapService extends AccessibilityService implements RunState.Host {
         return dispatchSwipe(i, i2, i3, i4, j);
     }
 
-    /** Raw accessibility swipe. */
+    /** Raw accessibility swipe (uses curved BezierPath when HumanizerPreset != OFF). */
     public boolean dispatchSwipe(int i, int i2, int i3, int i4, long j) {
+        com.lcs.tapper.human.HumanizerPreset hp = com.lcs.tapper.human.HumanizerPreset.fromId(
+                this.sp != null ? this.sp.getInt(com.lcs.tapper.human.HumanizerPreset.PREF_KEY, 2) : 2);
         for (int i5 = 0; i5 < 2; i5++) {
             try {
                 Path path = new Path();
-                path.moveTo(i, i2);
-                path.lineTo(i3, i4);
+                if (hp != com.lcs.tapper.human.HumanizerPreset.OFF) {
+                    com.lcs.tapper.human.BezierPath.Point[] pts = com.lcs.tapper.human.BezierPath.swipe(
+                            i, i2, i3, i4, Math.max(50L, j), 12, new java.util.Random());
+                    path.moveTo(pts[0].x, pts[0].y);
+                    for (int k = 1; k < pts.length; k++) {
+                        path.lineTo(pts[k].x, pts[k].y);
+                    }
+                } else {
+                    path.moveTo(i, i2);
+                    path.lineTo(i3, i4);
+                }
                 if (dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(path, 0L, Math.max(50L, j))).build(), null, null)) {
                     return true;
                 }

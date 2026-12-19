@@ -279,7 +279,85 @@ public class MainActivity extends Activity {
         logBtn.setOnClickListener(v -> CrashLogStore.share(this));
         row2.addView(logBtn, new LinearLayout.LayoutParams(0, dp(46.0f), 0.7f));
 
+        // [V9] Row 3: Schedule Start, Per-App Auto-Hide, Macro Script JSON Import
+        LinearLayout row3 = new LinearLayout(this);
+        row3.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams r3lp = new LinearLayout.LayoutParams(-1, -2);
+        r3lp.topMargin = dp(8.0f);
+        card.addView(row3, r3lp);
+
+        Button schedBtn = new Button(this);
+        schedBtn.setText("Start in 1m");
+        schedBtn.setAllCaps(false);
+        schedBtn.setTextSize(12.5f);
+        schedBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        schedBtn.setTextColor(tp.txt);
+        schedBtn.setBackground(round(tp.chip, 14.0f));
+        schedBtn.setOnClickListener(v -> {
+            MacroScheduler.scheduleStartAfter(this, 60_000L);
+            Toast.makeText(this, "Scheduled clicker start in 1 minute", Toast.LENGTH_SHORT).show();
+        });
+        LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(0, dp(46.0f), 1.0f);
+        scLp.rightMargin = dp(8.0f);
+        row3.addView(schedBtn, scLp);
+
+        Button autoHideBtn = new Button(this);
+        autoHideBtn.setAllCaps(false);
+        autoHideBtn.setTextSize(12.5f);
+        autoHideBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        autoHideBtn.setTextColor(tp.txt);
+        autoHideBtn.setBackground(round(tp.chip, 14.0f));
+        autoHideBtn.setText(AppProfileRouter.isAutoHideEnabled(this) ? "Auto-hide: On" : "Auto-hide: Off");
+        autoHideBtn.setOnClickListener(v -> {
+            boolean next = !AppProfileRouter.isAutoHideEnabled(this);
+            AppProfileRouter.setAutoHideEnabled(this, next);
+            autoHideBtn.setText(next ? "Auto-hide: On" : "Auto-hide: Off");
+        });
+        LinearLayout.LayoutParams ahLp = new LinearLayout.LayoutParams(0, dp(46.0f), 1.0f);
+        ahLp.rightMargin = dp(8.0f);
+        row3.addView(autoHideBtn, ahLp);
+
+        Button scriptBtn = new Button(this);
+        scriptBtn.setText("Script");
+        scriptBtn.setAllCaps(false);
+        scriptBtn.setTextSize(12.5f);
+        scriptBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        scriptBtn.setTextColor(tp.accent);
+        scriptBtn.setBackground(round(tp.accentSoft, 14.0f));
+        scriptBtn.setOnClickListener(v -> importMacroScriptFromClipboard());
+        row3.addView(scriptBtn, new LinearLayout.LayoutParams(0, dp(46.0f), 0.72f));
+
         return card;
+    }
+
+    private void importMacroScriptFromClipboard() {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm == null || !cm.hasPrimaryClip() || cm.getPrimaryClip().getItemCount() == 0) {
+                Toast.makeText(this, "Copy a Macro Script JSON to clipboard first", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            CharSequence cs = cm.getPrimaryClip().getItemAt(0).getText();
+            if (cs == null) {
+                Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            java.util.List<MacroScriptCodec.Step> steps = MacroScriptCodec.parse(cs.toString());
+            String blob = MacroScriptCodec.toProfileBlob(steps);
+            if (blob.isEmpty()) {
+                Toast.makeText(this, "No runnable tap/swipe/long_press steps found", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            SharedPreferences sp = getSharedPreferences("tap", MODE_PRIVATE);
+            String names = sp.getString("prof_names", "");
+            if (!names.contains("Script|")) {
+                names = names + "Script|";
+            }
+            sp.edit().putString("prof_Script", blob).putString("prof_names", names).apply();
+            Toast.makeText(this, "Imported " + steps.size() + " step(s) as profile 'Script'", Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            Toast.makeText(this, "Script import failed: " + t.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void updateThemeBtnLabel(Button b) {
