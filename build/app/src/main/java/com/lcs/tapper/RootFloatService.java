@@ -2756,20 +2756,12 @@ public class RootFloatService extends Service implements RunState.Host {
                                 buttonBtn = "Clear".equals(str) ? btn(str, i7, i8) : btn(str, -854793, -15000546);
                             }
                             if ("OK".equals(str)) {
-                                viewOnClickListenerC0017s = new ViewOnClickListenerC0019u(this, i, h, 0);
+                                buttonBtn.setOnClickListener(new ViewOnClickListenerC0019u(this, i, h, 0));
+                            } else if ("Clear".equals(str)) {
+                                buttonBtn.setOnClickListener(new ViewOnClickListenerC0017s(this, 2));
                             } else {
-                                int i10 = 0;
-                                if ("Clear".equals(str)) {
-                                    viewOnClickListenerC0017s = new ViewOnClickListenerC0017s(this, 2);
-                                } else {
-                                    buttonBtn.setOnClickListener(new ViewOnClickListenerC0020v(this, str, i10));
-                                }
-                                addCell(linearLayout2, buttonBtn);
-                                i9++;
-                                i8 = -2543579;
-                                i7 = -136984;
+                                buttonBtn.setOnClickListener(new ViewOnClickListenerC0020v(this, str, 0));
                             }
-                            buttonBtn.setOnClickListener(viewOnClickListenerC0017s);
                             addCell(linearLayout2, buttonBtn);
                             i9++;
                             i8 = -2543579;

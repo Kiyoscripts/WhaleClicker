@@ -3213,19 +3213,12 @@ public class TapService extends AccessibilityService implements RunState.Host {
                                 buttonBtn = "Clear".equals(str) ? btn(str, i6, i7) : btn(str, -854793, -15000546);
                             }
                             if ("OK".equals(str)) {
-                                k = new ViewOnClickListenerC0019u(this, i, a0Var, 2);
+                                buttonBtn.setOnClickListener(new ViewOnClickListenerC0019u(this, i, a0Var, 2));
+                            } else if ("Clear".equals(str)) {
+                                buttonBtn.setOnClickListener(new K(this, 8));
                             } else {
-                                if ("Clear".equals(str)) {
-                                    k = new K(this, 8);
-                                } else {
-                                    buttonBtn.setOnClickListener(new Q(this, 2, str));
-                                }
-                                addCell(linearLayout2, buttonBtn);
-                                i8++;
-                                i7 = -2543579;
-                                i6 = -136984;
+                                buttonBtn.setOnClickListener(new Q(this, 2, str));
                             }
-                            buttonBtn.setOnClickListener(k);
                             addCell(linearLayout2, buttonBtn);
                             i8++;
                             i7 = -2543579;
