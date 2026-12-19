@@ -35,7 +35,7 @@ public final class AutoStopController {
     }
 
     /** Returns true when either the time limit or tap cap has been reached. */
-    public static boolean shouldStop(int currentTaps) {
+    public static boolean shouldStop(long currentTaps) {
         long dl = deadlineElapsedMs;
         if (dl > 0L && SystemClock.elapsedRealtime() >= dl) {
             return true;
