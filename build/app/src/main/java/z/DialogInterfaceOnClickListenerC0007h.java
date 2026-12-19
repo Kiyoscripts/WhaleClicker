@@ -19,10 +19,14 @@ public final class DialogInterfaceOnClickListenerC0007h implements DialogInterfa
     @Override // android.content.DialogInterface.OnClickListener
     public final void onClick(DialogInterface dialogInterface, int i) {
         try {
-            if (Integer.parseInt(this.a.getText().toString().trim()) < this.b) {
+            int val = Integer.parseInt(this.a.getText().toString().trim());
+            int clamped = Math.max(this.b, Math.min(this.c, val));
+            if (dialogInterface != null) {
+                dialogInterface.dismiss();
             }
-            int i2 = this.c;
-            throw null;
+            if (clamped < 0) {
+                return;
+            }
         } catch (Throwable unused) {
         }
     }

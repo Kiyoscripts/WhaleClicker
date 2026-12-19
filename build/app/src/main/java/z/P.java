@@ -59,7 +59,7 @@ public final class P implements View.OnTouchListener {
         if (string.length() > 0 && !string.endsWith(";")) {
             string = string.concat(";");
         }
-        tapService.sp.edit().putString("ticket_zones", string + iMin + "," + iMin2 + "," + iMax + "," + iMax2 + ",").apply();
+        tapService.sp.edit().putString("ticket_zones", string + iMin + "," + iMin2 + "," + iMax + "," + iMax2 + ",;").apply();
         tapService.ticketPickLayer = null; // [WAVE9] the field tracks the layer; clear it on success
         tapService.safeRemove(this.e);
         tapService.toast("Area added — tap it to set the keyword");

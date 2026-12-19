@@ -2023,13 +2023,16 @@ public class TapService extends AccessibilityService implements RunState.Host {
     }
 
     /** [V4] Vertical edge-docked sidebar rail matching panel-mock-v2.html. */
+    /** [V4] Live reference to the vertical sidebar rail's Play/Pause icon button. */
+    private android.widget.ImageButton railPlayBtn;
+
     private void addSidebarRail(LinearLayout rail, ThemePalette tp, boolean dockRight) {
         rail.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         boolean anyRunning = RunState.isAnyRunning();
         boolean paused = PauseController.isPaused();
         int playIcon = (anyRunning && !paused) ? R.drawable.ic_pause : R.drawable.ic_play;
         int playBg = paused ? tp.amber : tp.green;
-        View playPause = vectorBtn(playIcon, paused ? "Resume" : (anyRunning ? "Pause" : "Start"), playBg, 0xFFFFFFFF, v -> {
+        android.widget.ImageButton playPause = vectorBtn(playIcon, paused ? "Resume" : (anyRunning ? "Pause" : "Start"), playBg, 0xFFFFFFFF, v -> {
             HapticHelper.tick(v);
             if (!RunState.isAnyRunning()) {
                 startTap();
@@ -2037,8 +2040,10 @@ public class TapService extends AccessibilityService implements RunState.Host {
                 PauseController.toggle();
                 toast(PauseController.isPaused() ? "Paused" : "Resumed");
             }
+            refreshPlayButton();
             refreshInfo();
         });
+        this.railPlayBtn = playPause;
         rail.addView(playPause, railBtnLp(0));
 
         View stopBtn = vectorBtn(R.drawable.ic_stop, "Stop", tp.red, 0xFFFFFFFF, v -> {
@@ -2595,7 +2600,7 @@ public class TapService extends AccessibilityService implements RunState.Host {
         refreshPlayButton(); // [WAVE9] keep the strip button live with the global run state
         TextView c = this.stripCounterTv;
         if (c != null) {
-            c.setText(counterText());
+            c.setText(this.stripLandscape ? counterText() : (this.tapCount + "×"));
         }
         // [WAVE8] keep the collapsed bubble's glyph/count live too
         View ballView = this.ball;
@@ -5128,11 +5133,7 @@ public class TapService extends AccessibilityService implements RunState.Host {
             }
         } catch (Throwable ignored) {
         }
-        // 5. clear the ongoing foreground notification.
-        try {
-            stopForeground(true);
-        } catch (Throwable ignored) {
-        }
+        // 5. clear any lingering notification id (AccessibilityService does not use startForeground).
         try {
             android.app.NotificationManager nm =
                     (android.app.NotificationManager) getSystemService("notification");
@@ -5245,10 +5246,19 @@ public class TapService extends AccessibilityService implements RunState.Host {
 
     /** [WAVE9] Keep the strip's play/stop button in sync with the GLOBAL run state. */
     private void refreshPlayButton() {
+        boolean any = RunState.isAnyRunning();
+        boolean paused = PauseController.isPaused();
+        if (this.railPlayBtn != null) {
+            ThemePalette tp = ThemePalette.of(this);
+            int icon = (any && !paused) ? R.drawable.ic_pause : R.drawable.ic_play;
+            int bg = paused ? tp.amber : tp.green;
+            this.railPlayBtn.setImageDrawable(ThemePalette.tintedIcon(this, icon, 0xFFFFFFFF));
+            this.railPlayBtn.setBackground(round(bg, 12.0f));
+            this.railPlayBtn.setContentDescription(paused ? "Resume" : (any ? "Pause" : "Start"));
+        }
         if (this.panelStartBtn == null) {
             return;
         }
-        boolean any = RunState.isAnyRunning();
         this.panelStartBtn.setText(any ? "■" : "▶");
         this.panelStartBtn.setBackground(round(any ? P_RED : P_GREEN, 12.0f));
         this.panelStartBtn.setContentDescription(any ? "Stop" : "Start");

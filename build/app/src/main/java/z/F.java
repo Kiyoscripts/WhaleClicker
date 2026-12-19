@@ -32,10 +32,12 @@ public final class F extends BroadcastReceiver {
                 }
                 if ("pause".equals(stringExtra)) {
                     com.lcs.tapper.PauseController.pause();
+                    ((RootFloatService) this.b).startForegroundSafe();
                     return;
                 }
                 if ("resume".equals(stringExtra)) {
                     com.lcs.tapper.PauseController.resume();
+                    ((RootFloatService) this.b).startForegroundSafe();
                     return;
                 }
                 if ("stop".equals(stringExtra)) {

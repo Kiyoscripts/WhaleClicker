@@ -441,12 +441,13 @@ public class MainActivity extends Activity {
     }
 
     public LinearLayout defaultParamCard() {
+        ThemePalette tp = ThemePalette.of(this);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setBackground(round(CARD, 26.0f));
-        linearLayout.setPadding(dp(18.0f), dp(16.0f), dp(18.0f), dp(16.0f));
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(CARD, -2);
-        layoutParams.topMargin = dp(14.0f);
+        linearLayout.setBackground(roundStroke(tp.surface, 20.0f, tp.border));
+        linearLayout.setPadding(dp(16.0f), dp(16.0f), dp(16.0f), dp(16.0f));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.topMargin = dp(12.0f);
         linearLayout.setLayoutParams(layoutParams);
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
@@ -875,26 +876,27 @@ public class MainActivity extends Activity {
     }
 
     public LinearLayout ticketCard() {
+        ThemePalette tp = ThemePalette.of(this);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setBackground(round(CARD, 26.0f));
-        linearLayout.setPadding(dp(18.0f), dp(16.0f), dp(18.0f), dp(18.0f));
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(CARD, -2);
-        layoutParams.topMargin = dp(14.0f);
+        linearLayout.setBackground(roundStroke(tp.surface, 20.0f, tp.border));
+        linearLayout.setPadding(dp(16.0f), dp(16.0f), dp(16.0f), dp(16.0f));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.topMargin = dp(12.0f);
         linearLayout.setLayoutParams(layoutParams);
-        linearLayout.addView(tv("Ticket mode", 16.0f, TXT, true));
-        TextView textViewTv = tv("Draw recognition areas — when the keyword appears in a box it taps the box centre; you can add several", 12.0f, SUB, false);
-        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(CARD, -2);
+        linearLayout.addView(tv("Ticket mode", 15.0f, tp.txt, true));
+        TextView textViewTv = tv("Draw recognition areas — when the keyword appears in a box it taps the box centre; you can add several", 12.0f, tp.sub, false);
+        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, -2);
         layoutParams2.topMargin = dp(4.0f);
         linearLayout.addView(textViewTv, layoutParams2);
         Button button = new Button(this);
         button.setText("Open ticket panel");
         button.setAllCaps(false);
-        button.setTextSize(15.0f);
+        button.setTextSize(14.0f);
         button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setTextColor(CARD);
-        button.setBackground(round(ACCENT, 24.0f));
-        LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(CARD, dp(50.0f));
+        button.setTextColor(0xFFFFFFFF);
+        button.setBackground(round(tp.accent, 14.0f));
+        LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-1, dp(46.0f));
         layoutParams3.topMargin = dp(12.0f);
         linearLayout.addView(button, layoutParams3);
         button.setOnClickListener(new ViewOnClickListenerC0006g(this, 2));
@@ -929,23 +931,24 @@ public class MainActivity extends Activity {
     }
 
     public LinearLayout injectionCard() {
+        ThemePalette tp = ThemePalette.of(this);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setBackground(round(CARD, 26.0f));
-        linearLayout.setPadding(dp(18.0f), dp(16.0f), dp(18.0f), dp(18.0f));
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(CARD, -2);
-        layoutParams.topMargin = dp(14.0f);
+        linearLayout.setBackground(roundStroke(tp.surface, 20.0f, tp.border));
+        linearLayout.setPadding(dp(16.0f), dp(16.0f), dp(16.0f), dp(16.0f));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.topMargin = dp(12.0f);
         linearLayout.setLayoutParams(layoutParams);
-        linearLayout.addView(tv("Injection mode", 16.0f, TXT, true));
-        linearLayout.addView(tv("Which backend injects taps: Auto prefers Shizuku (no root, recommended) → Accessibility", 12.0f, SUB, false));
+        linearLayout.addView(tv("Injection mode", 15.0f, tp.txt, true));
+        linearLayout.addView(tv("Which backend injects taps: Auto prefers Shizuku (no root, recommended) → Accessibility", 12.0f, tp.sub, false));
         Button button = new Button(this);
         this.injectBtn = button;
         button.setAllCaps(false);
-        button.setTextSize(15.0f);
+        button.setTextSize(14.0f);
         button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setTextColor(CARD);
-        button.setBackground(round(ACCENT, 24.0f));
-        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(CARD, dp(50.0f));
+        button.setTextColor(0xFFFFFFFF);
+        button.setBackground(round(tp.accent, 14.0f));
+        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, dp(46.0f));
         layoutParams2.topMargin = dp(12.0f);
         linearLayout.addView(button, layoutParams2);
         button.setOnClickListener(new View.OnClickListener() {
@@ -1032,23 +1035,24 @@ public class MainActivity extends Activity {
     }
 
     public LinearLayout watchdogCard() {
+        ThemePalette tp = ThemePalette.of(this);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setBackground(round(CARD, 26.0f));
-        linearLayout.setPadding(dp(18.0f), dp(16.0f), dp(18.0f), dp(18.0f));
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(CARD, -2);
-        layoutParams.topMargin = dp(14.0f);
+        linearLayout.setBackground(roundStroke(tp.surface, 20.0f, tp.border));
+        linearLayout.setPadding(dp(16.0f), dp(16.0f), dp(16.0f), dp(16.0f));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.topMargin = dp(12.0f);
         linearLayout.setLayoutParams(layoutParams);
-        linearLayout.addView(tv("Background watchdog (Shizuku)", 16.0f, TXT, true));
-        linearLayout.addView(tv("A detached shell loop revives the clicker a few seconds after the system kills it. Requires Shizuku; turning it off stops the loop.", 12.0f, SUB, false));
+        linearLayout.addView(tv("Background watchdog (Shizuku)", 15.0f, tp.txt, true));
+        linearLayout.addView(tv("A detached shell loop revives the clicker a few seconds after the system kills it. Requires Shizuku; turning it off stops the loop.", 12.0f, tp.sub, false));
         Button button = new Button(this);
         this.watchdogBtn = button;
         button.setAllCaps(false);
-        button.setTextSize(15.0f);
+        button.setTextSize(14.0f);
         button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setTextColor(CARD);
-        button.setBackground(round(ACCENT, 24.0f));
-        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(CARD, dp(50.0f));
+        button.setTextColor(0xFFFFFFFF);
+        button.setBackground(round(tp.accent, 14.0f));
+        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, dp(46.0f));
         layoutParams2.topMargin = dp(12.0f);
         linearLayout.addView(button, layoutParams2);
         button.setOnClickListener(new View.OnClickListener() {
