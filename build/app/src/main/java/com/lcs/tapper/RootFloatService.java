@@ -1506,31 +1506,111 @@ public class RootFloatService extends Service implements RunState.Host {
     /* ---------- [WAVE7] strip construction ---------- */
 
     private LinearLayout buildStrip(boolean land, OverlayBounds b) {
+        ThemePalette tp = ThemePalette.of(this);
+        int bgColor = ThemePalette.withOverlayAlpha(this, tp.surface);
         LinearLayout strip = new LinearLayout(this);
-        strip.setBackground(roundStroke(P_CARD, 16.0f, P_BORDER));
+        strip.setBackground(roundStroke(bgColor, 18.0f, tp.border));
         strip.setGravity(16);
         if (land) {
-            // [WAVE8] landscape: the SAME control sequence as portrait, on ONE thin toolbar row.
+            // [V4] landscape: compact single-row toolbar with ThemePalette + VectorDrawables.
             strip.setOrientation(0);
             strip.setPadding(dp(8.0f), dp(8.0f), dp(8.0f), dp(8.0f));
             addStripLandscape(strip, b);
         } else {
-            // [WAVE8] portrait: TWO slim rows — row 1 = run + live counter + collapse,
-            // row 2 = interval stepper (- value +) + the shared Add / Settings icon tail.
+            // [V4] portrait: vertical edge-docked sidebar rail matching the approved mockup.
             strip.setOrientation(1);
-            strip.setPadding(dp(8.0f), dp(8.0f), dp(8.0f), dp(8.0f));
-            LinearLayout r1 = buttonRow();
-            r1.setGravity(16);
-            addPlayRow(r1, false);
-            strip.addView(r1, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout r2 = buttonRow();
-            r2.setGravity(16);
-            LinearLayout.LayoutParams r2lp = new LinearLayout.LayoutParams(-1, -2);
-            r2lp.topMargin = dp(6.0f);
-            addIntervalRow(r2, false, b);
-            strip.addView(r2, r2lp);
+            strip.setPadding(dp(6.0f), dp(8.0f), dp(6.0f), dp(8.0f));
+            boolean dockRight = this.sp.getBoolean(SidebarUi.PREF_DOCK_RIGHT, true);
+            float r = dp(18.0f);
+            float[] radii = dockRight
+                    ? new float[]{r, r, 0f, 0f, 0f, 0f, r, r}
+                    : new float[]{0f, 0f, r, r, r, r, 0f, 0f};
+            android.graphics.drawable.GradientDrawable railBg = new android.graphics.drawable.GradientDrawable();
+            railBg.setColor(bgColor);
+            railBg.setCornerRadii(radii);
+            railBg.setStroke(dp(1.0f), tp.border);
+            strip.setBackground(railBg);
+            addSidebarRail(strip, tp, dockRight);
         }
         return strip;
+    }
+
+    /** [V4] Vertical edge-docked sidebar rail matching panel-mock-v2.html. */
+    private void addSidebarRail(LinearLayout rail, ThemePalette tp, boolean dockRight) {
+        rail.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        boolean anyRunning = RunState.isAnyRunning();
+        boolean paused = PauseController.isPaused();
+        int playIcon = (anyRunning && !paused) ? R.drawable.ic_pause : R.drawable.ic_play;
+        int playBg = paused ? tp.amber : tp.green;
+        View playPause = vectorBtn(playIcon, paused ? "Resume" : (anyRunning ? "Pause" : "Start"), playBg, 0xFFFFFFFF, v -> {
+            HapticHelper.tick(v);
+            if (!RunState.isAnyRunning()) {
+                startTap();
+            } else {
+                PauseController.toggle();
+                toast(PauseController.isPaused() ? "Paused" : "Resumed");
+            }
+            refreshInfo();
+        });
+        rail.addView(playPause, railBtnLp(0));
+
+        View stopBtn = vectorBtn(R.drawable.ic_stop, "Stop", tp.red, 0xFFFFFFFF, v -> {
+            HapticHelper.confirm(v);
+            stopTap(true);
+            refreshInfo();
+        });
+        rail.addView(stopBtn, railBtnLp(6));
+
+        TextView countTv = tv(this.tapCount + "×", 11.0f, tp.sub, true);
+        countTv.setGravity(17);
+        countTv.setSingleLine(true);
+        this.stripCounterTv = countTv;
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(44.0f), dp(22.0f));
+        clp.topMargin = dp(4.0f);
+        rail.addView(countTv, clp);
+
+        View sep = new View(this);
+        sep.setBackgroundColor(tp.border);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(dp(24.0f), dp(1.0f));
+        slp.topMargin = dp(4.0f);
+        slp.bottomMargin = dp(2.0f);
+        rail.addView(sep, slp);
+
+        View addBtn = vectorBtn(R.drawable.ic_add_target, "Add target", tp.chip, tp.txt, v -> {
+            HapticHelper.tick(v);
+            openMenu();
+        });
+        rail.addView(addBtn, railBtnLp(4));
+
+        View tuneBtn = vectorBtn(R.drawable.ic_sliders, "Settings", tp.chip, tp.txt, v -> {
+            HapticHelper.tick(v);
+            openSheet();
+        });
+        rail.addView(tuneBtn, railBtnLp(6));
+
+        View moreBtn = vectorBtn(R.drawable.ic_more_horiz, "More", tp.chip, tp.txt, v -> {
+            HapticHelper.tick(v);
+            openMore();
+        });
+        rail.addView(moreBtn, railBtnLp(6));
+
+        View collapseBtn = vectorBtn(
+                dockRight ? R.drawable.ic_chevron_right : R.drawable.ic_chevron_left,
+                "Collapse sidebar", 0x00000000, tp.sub, v -> {
+                    HapticHelper.tick(v);
+                    closePanel();
+                });
+        LinearLayout.LayoutParams xlp = new LinearLayout.LayoutParams(dp(40.0f), dp(30.0f));
+        xlp.topMargin = dp(4.0f);
+        rail.addView(collapseBtn, xlp);
+    }
+
+    private LinearLayout.LayoutParams railBtnLp(int topDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40.0f), dp(40.0f));
+        if (topDp > 0) {
+            lp.topMargin = dp((float) topDp);
+        }
+        return lp;
     }
 
     /** Row 1 (portrait) / leading group (landscape): ▶/■ · live counter · ✕ collapse. */
@@ -2381,8 +2461,8 @@ public class RootFloatService extends Service implements RunState.Host {
         boolean land = this.stripLandscape;
         int margin = dp(PANEL_MARGIN_DP);
 
-        int availW = Math.max(dp(160.0f), b.width - 2 * margin);
-        int designW = dp(land ? PANEL_LAND_MAX_W_DP : PANEL_MAX_W_DP);
+        int availW = Math.max(dp(56.0f), b.width - 2 * margin);
+        int designW = land ? dp(PANEL_LAND_MAX_W_DP) : dp(56.0f);
         int maxW = Math.min(designW, availW);
         int maxH = Math.max(dp(120.0f), b.height - 2 * margin);
 
@@ -2400,14 +2480,15 @@ public class RootFloatService extends Service implements RunState.Host {
         if (land) {
             // thin toolbar: centred horizontally, pinned just under the status bar
             lp.x = b.left + Math.max(margin, (b.width - maxW) / 2);
+            lp.y = b.top + margin;
+            lp.x = OverlayBounds.clamp(lp.x, b.left + margin, Math.max(b.left + margin, b.right - maxW - margin));
+            lp.y = OverlayBounds.clamp(lp.y, b.top + margin, Math.max(b.top + margin, b.bottom - winH - margin));
         } else {
-            // dock to the same side the bubble is docked to
-            boolean dockRight = this.sp.getBoolean("ballDockRight", false);
-            lp.x = dockRight ? (b.right - maxW - margin) : (b.left + margin);
+            // [V4] flush vertical edge-docked sidebar rail aligned to the handle's saved Y ratio.
+            boolean dockRight = this.sp.getBoolean(SidebarUi.PREF_DOCK_RIGHT, true);
+            lp.x = dockRight ? Math.max(b.left, b.right - maxW) : b.left;
+            lp.y = SidebarUi.resolveY(this, this.sp, b, winH);
         }
-        lp.y = b.top + margin;
-        lp.x = OverlayBounds.clamp(lp.x, b.left + margin, Math.max(b.left + margin, b.right - maxW - margin));
-        lp.y = OverlayBounds.clamp(lp.y, b.top + margin, Math.max(b.top + margin, b.bottom - winH - margin));
 
         try {
             if (add) {
@@ -3776,6 +3857,7 @@ public class RootFloatService extends Service implements RunState.Host {
                 builder = new Notification.Builder(this);
             }
             builder.setContentTitle("Whale Clicker").setContentText("Shizuku mode running").setSmallIcon(android.R.drawable.ic_menu_compass).setOngoing(true);
+            NotificationControls.attachActions(this, builder, PauseController.isPaused());
             startForeground(1001, builder.build());
         } catch (Throwable unused) {
         }
@@ -4170,7 +4252,7 @@ public class RootFloatService extends Service implements RunState.Host {
     /* JADX INFO: Access modifiers changed from: private */
     public void togglePanel() {
         if (this.panel != null) {
-            refreshInfo();
+            closePanel();
         } else {
             openPanel();
         }
